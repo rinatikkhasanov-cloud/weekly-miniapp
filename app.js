@@ -2,22 +2,27 @@ const tg = window.Telegram.WebApp;
 tg.ready();
 tg.expand();
 
-let isApplying = false;
+const BOT_USERNAME = "ВАШ_БОТ_USERNAME"; // без @
+
 let currentEvent = {
   share_code: "preview",
   title: "Встреча с друзьями",
   event_time: "Пятница, 20:00",
   location: "",
   checklist: [],
+  members: [],
 };
 
 function toast(msg) {
   const el = document.getElementById("toast");
   el.textContent = msg;
   el.style.display = "block";
-  clearTimeout(window.__toastTimer);
-  window.__toastTimer = setTimeout(() => { el.style.display = "none"; }, 2400);
-  if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred("success");
+  clearTimeout(window.__t);
+  window.__t = setTimeout(() => { el.style.display = "none"; }, 2600);
+}
+
+function normalizeCode(raw) {
+  return String(raw || "").trim().replace(/^ev[_:]/i, "") || "preview";
 }
 
 function switchTab(name) {
@@ -29,59 +34,97 @@ function switchTab(name) {
   if (!isEvent) redrawPoster();
 }
 
-function normalizeCode(raw) {
-  return String(raw || "").trim().replace(/^ev:/i, "") || "preview";
-}
-
 function applyEvent() {
-  if (isApplying) return;
-  isApplying = true;
-  const btn = document.getElementById("applyBtn");
-  btn.disabled = true;
+  const share_code = normalizeCode(document.getElementById("evCode").value);
+  const title = document.getElementById("evTitle").value.trim() || "Встреча с друзьями";
+  const event_time = document.getElementById("evTime").value.trim() || "Скоро";
+  const location = document.getElementById("evLocation").value.trim();
+  const checklist = document.getElementById("evChecklist").value
+    .split(",").map((x) => x.trim()).filter(Boolean);
+  const members = document.getElementById("evMembers").value
+    .split("\n").map((x) => x.trim()).filter(Boolean);
 
-  try {
-    const share_code = normalizeCode(document.getElementById("evCode").value);
-    const title = document.getElementById("evTitle").value.trim() || "Встреча с друзьями";
-    const event_time = document.getElementById("evTime").value.trim() || "Скоро";
-    const location = document.getElementById("evLocation").value.trim();
-    const rawList = document.getElementById("evChecklist").value.trim();
-    const checklist = rawList ? rawList.split(",").map((x) => x.trim()).filter(Boolean) : [];
-
-    currentEvent = { share_code, title, event_time, location, checklist };
-    document.getElementById("evStatus").textContent = `Готово: ${title} · ev:${share_code}`;
-    redrawPoster();
-    toast("Данные перенесены в афишу");
-  } finally {
-    isApplying = false;
-    btn.disabled = false;
-  }
+  currentEvent = { share_code, title, event_time, location, checklist, members };
+  document.getElementById("evStatus").textContent = `Готово: ${title} · ev:${share_code}`;
+  redrawPoster();
+  toast("Данные перенесены в афишу + QR обновлён");
 }
 
-function sendToChat() {
-  const code = normalizeCode(document.getElementById("evCode").value || currentEvent.share_code);
-  const query = code === "preview" ? "" : `ev:${code}`;
-  if (tg.switchInlineQuery) {
-    tg.switchInlineQuery(query, ["users", "groups", "supergroups"]);
+function buildShareText() {
+  const code = currentEvent.share_code;
+  const link = `https://t.me/${BOT_USERNAME}?start=ev_${code}`;
+  return `📅 ${currentEvent.title}\n🕒 ${currentEvent.event_time}\nКод: ev:${code}\n${link}`;
+}
+
+async function sendToChat() {
+  const text = buildShareText();
+  const shareUrl = `https://t.me/share/url?url=${encodeURIComponent(
+    `https://t.me/${BOT_USERNAME}?start=ev_${currentEvent.share_code}`
+  )}&text=${encodeURIComponent(`${currentEvent.title} — ${currentEvent.event_time}`)}`;
+
+  try { await navigator.clipboard.writeText(text); } catch {}
+
+  if (tg.openTelegramLink) {
+    tg.openTelegramLink(shareUrl);
+    toast("Открыто окно отправки в чат");
+  } else if (tg.switchInlineQuery) {
+    tg.switchInlineQuery(`ev:${currentEvent.share_code}`, ["users", "groups", "supergroups"]);
   } else {
-    toast("Открой чат и введи @имя_бота");
+    toast("Текст скопирован — вставь в чат");
   }
 }
 
-function wrapLines(ctx, text, maxWidth) {
-  const words = String(text || "").split(/\s+/);
-  const lines = [];
-  let line = "";
-  for (const w of words) {
-    const test = line ? `${line} ${w}` : w;
-    if (ctx.measureText(test).width > maxWidth && line) {
-      lines.push(line);
-      line = w;
-    } else {
-      line = test;
-    }
+async function copyText(str, okMsg) {
+  try {
+    await navigator.clipboard.writeText(str);
+    toast(okMsg);
+  } catch {
+    const ta = document.createElement("textarea");
+    ta.value = str;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand("copy");
+    ta.remove();
+    toast(okMsg);
   }
-  if (line) lines.push(line);
-  return lines;
+}
+
+function exportMembers(mode) {
+  if (!currentEvent.members.length) {
+    toast("Сначала добавь участников");
+    return;
+  }
+  if (mode === "csv") {
+    const csv = "event,code,member\n" + currentEvent.members
+      .map((m) => `"${currentEvent.title.replace(/"/g, '""')}","${currentEvent.share_code}","${m.replace(/"/g, '""')}"`)
+      .join("\n");
+    copyText(csv, "CSV скопирован");
+    return;
+  }
+  const report = [
+    `Участники — ${currentEvent.title} (ev:${currentEvent.share_code})`,
+    ...currentEvent.members.map((m, i) => `${i + 1}. ${m}`),
+  ].join("\n");
+  copyText(report, "Список участников скопирован");
+}
+
+function buildQrCanvas(payload, cb) {
+  const holder = document.getElementById("qrHidden");
+  holder.innerHTML = "";
+  if (typeof QRCode === "undefined") return cb(null);
+  new QRCode(holder, { text: payload, width: 220, height: 220, correctLevel: QRCode.CorrectLevel.M });
+  setTimeout(() => {
+    const img = holder.querySelector("img");
+    const cvs = holder.querySelector("canvas");
+    if (cvs) return cb(cvs);
+    if (img) {
+      const c = document.createElement("canvas");
+      c.width = 220; c.height = 220;
+      c.getContext("2d").drawImage(img, 0, 0, 220, 220);
+      return cb(c);
+    }
+    cb(null);
+  }, 50);
 }
 
 function redrawPoster() {
@@ -108,50 +151,70 @@ function redrawPoster() {
 
   ctx.fillStyle = fg;
   ctx.font = "800 64px sans-serif";
-  let y = 230;
-  for (const line of wrapLines(ctx, currentEvent.title, 930)) {
-    ctx.fillText(line, 72, y);
-    y += 78;
-  }
-
+  ctx.fillText(currentEvent.title, 72, 230);
   ctx.font = "500 40px sans-serif";
-  ctx.fillText(`Когда: ${currentEvent.event_time}`, 72, y + 30);
-  if (currentEvent.location) {
-    ctx.fillText(`Где: ${currentEvent.location}`, 72, y + 90);
-  }
-  if (currentEvent.checklist.length) {
-    ctx.fillStyle = accent;
-    ctx.fillText(`Взять: ${currentEvent.checklist.join(", ")}`, 72, canvas.height - 140);
-  }
+  ctx.fillText(`Когда: ${currentEvent.event_time}`, 72, 330);
+  if (currentEvent.location) ctx.fillText(`Где: ${currentEvent.location}`, 72, 395);
+
+  const qrPayload = `ev:${currentEvent.share_code}`;
+  buildQrCanvas(qrPayload, (qrCanvas) => {
+    if (qrCanvas) {
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(72, 920, 260, 260);
+      ctx.drawImage(qrCanvas, 92, 940, 220, 220);
+      ctx.fillStyle = accent;
+      ctx.font = "600 32px sans-serif";
+      ctx.fillText(`QR для входа: ${qrPayload}`, 360, 1050);
+    }
+  });
 }
 
 function downloadPoster() {
-  redrawPoster();
   const canvas = document.getElementById("cardCanvas");
-  const a = document.getElementById("downloadPng");
-  a.href = canvas.toDataURL("image/png");
-  a.download = `weekly-${currentEvent.share_code}.png`;
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-  toast("PNG скачан");
+  canvas.toBlob(async (blob) => {
+    if (!blob) return toast("Не удалось собрать PNG");
+    const file = new File([blob], `weekly-${currentEvent.share_code}.png`, { type: "image/png" });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      try {
+        await navigator.share({ files: [file], title: currentEvent.title });
+        return toast("Открыто меню сохранения/отправки");
+      } catch {}
+    }
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = file.name;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+    toast("Если файл не появился в загрузках — открой его через «Поделиться»");
+  }, "image/png");
 }
 
 function scanEventQr() {
   if (!tg.showScanQrPopup) {
-    document.getElementById("qrStatus").textContent = "QR-сканер доступен в мобильном Telegram.";
-    return;
+    return toast("QR-сканер доступен в мобильном Telegram");
   }
   tg.showScanQrPopup({ text: "Наведи на QR события" }, (raw) => {
     const code = normalizeCode(raw);
     tg.closeScanQrPopup();
     document.getElementById("evCode").value = code;
     currentEvent.share_code = code;
-    document.getElementById("qrStatus").textContent = `Код из QR: ev:${code}`;
+    document.getElementById("qrStatus").textContent = `Найден QR: ev:${code}`;
     redrawPoster();
-    toast(`Код ev:${code} подставлен`);
+    toast(`Код ev:${code} применён`);
     return true;
   });
+}
+
+function openStars() {
+  const url = `https://t.me/${BOT_USERNAME}?start=stars`;
+  if (tg.openTelegramLink) {
+    tg.openTelegramLink(url);
+  } else {
+    toast("Напиши боту /stars");
+  }
 }
 
 redrawPoster();
