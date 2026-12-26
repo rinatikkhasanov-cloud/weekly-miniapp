@@ -5,6 +5,79 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>WeeklyGo</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <style>
+    :root { --bg:#0f172a; --card:rgba(255,255,255,0.07); --txt:#f8fafc; --accent:#38bdf8; --ok:#22c55e; }
+    body { margin:14px; font-family:system-ui,-apple-system,sans-serif; background:var(--bg); color:var(--txt); }
+    .top { display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; }
+    .stars { background:linear-gradient(135deg,#f59e0b,#eab308); color:#111; font-weight:800; border:0; border-radius:10px; padding:8px 12px; cursor:pointer; }
+    .tabs { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:12px; }
+    .box { background:var(--card); border-radius:14px; padding:14px; margin-bottom:12px; }
+    .row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+    input, textarea, select { width:100%; box-sizing:border-box; padding:10px 12px; border-radius:10px; border:1px solid rgba(255,255,255,0.16); background:rgba(0,0,0,0.25); color:var(--txt); margin-bottom:10px; font-size:14px; }
+    button { padding:10px 14px; border-radius:10px; border:0; background:var(--accent); color:#06121f; font-weight:700; cursor:pointer; }
+    button.sec { background:rgba(255,255,255,0.14); color:var(--txt); }
+    button.ok { background:var(--ok); color:#052e16; }
+    canvas { width:100%; max-width:420px; border-radius:16px; display:block; margin-top:12px; }
+    #qrHidden { display:none; }
+    .toast { position:fixed; left:14px; right:14px; bottom:14px; background:#111827; border:1px solid var(--accent); padding:12px 14px; border-radius:12px; display:none; z-index:99; font-weight:600; }
+  </style>
+</head>
+<body>
+  <div class="top">
+    <b>WeeklyGo</b>
+    <button class="stars" onclick="openStars()">⭐ Поддержать</button>
+  </div>
+
+  <div class="tabs">
+    <button id="btn-event" onclick="switchTab('event')">Событие</button>
+    <button id="btn-poster" class="sec" onclick="switchTab('poster')">Афиша</button>
+  </div>
+
+  <div id="tab-event" class="box">
+    <h3 style="margin:0 0 10px 0">Карточка события</h3>
+    <input id="evCode" placeholder="Код (например: d18ff3)" />
+    <input id="evTitle" placeholder="Название встречи" />
+    <input id="evTime" placeholder="Когда (например: Пятница, 20:00)" />
+    <input id="evLocation" placeholder="Где (необязательно)" />
+    <textarea id="evChecklist" rows="2" placeholder="Что взять? Через запятую"></textarea>
+    <textarea id="evMembers" rows="3" placeholder="Участники по строкам: Имя — идут / под вопросом / не идут"></textarea>
+
+    <div class="row">
+      <button onclick="applyEvent()">Применить к афише</button>
+      <button class="sec" onclick="sendToChat()">Отправить в чат</button>
+      <button class="ok" onclick="exportMembers('text')">Копировать список</button>
+      <button class="sec" onclick="exportMembers('csv')">CSV</button>
+    </div>
+    <div id="evStatus" style="margin-top:10px;font-size:14px"></div>
+  </div>
+
+  <div id="tab-poster" class="box" style="display:none">
+    <div class="row">
+      <select id="themeSelect" style="width:auto;margin:0" onchange="redrawPoster()">
+        <option value="neon">Neon Night</option>
+        <option value="sunset">Sunset Grain</option>
+        <option value="alpine">Alpine Mint</option>
+        <option value="paper">Minimal Paper</option>
+      </select>
+      <button onclick="downloadPoster()">Скачать / Поделиться</button>
+      <button class="sec" onclick="scanEventQr()">Сканировать QR</button>
+    </div>
+    <div id="qrStatus" style="margin-top:8px;font-size:14px"></div>
+    <div id="qrHidden"></div>
+    <canvas id="cardCanvas"></canvas>
+  </div>
+
+  <div id="toast" class="toast"></div>
+  <script src="./app.js"></script>
+</body>
+</html><!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WeeklyGo</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     :root { --bg:#0f172a; --card:rgba(255,255,255,0.07); --txt:#f8fafc; --accent:#38bdf8; --ok:#22c55e; }
     body { margin:14px; font-family:system-ui,-apple-system,sans-serif; background:var(--bg); color:var(--txt); }
