@@ -2,9 +2,16 @@ const tg = window.Telegram.WebApp;
 tg.ready();
 tg.expand();
 
-// ВСТАВЬ СЮДА свой HTTPS-URL туннеля (например: "https://xxxx.trycloudflare.com")
-// Без слэша на конце!
-const API_BASE = "https://vessels-flame-broker-warner.trycloudflare.com";
+const API_BASE = "https://ТВОЙ-ТУННЕЛЬ.trycloudflare.com"; // без слэша на конце
+
+const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+const DAY_LABELS = { Mon: "Пн", Tue: "Вт", Wed: "Ср", Thu: "Чт", Fri: "Пт", Sat: "Сб", Sun: "Вс" };
+const TIMES = ["12:00", "16:00", "19:00", "21:00"];
+
+let isCreating = false;
+let currentIdempotencyKey = "";
+let slotsState = {};
+let bestSlotKey = null;
 
 let currentEvent = {
   share_code: "preview",
@@ -15,127 +22,189 @@ let currentEvent = {
   checklist: [],
 };
 
-function switchTab(name) {
-  const isEvent = name === "event";
-  document.getElementById("tab-event").style.display = isEvent ? "block" : "none";
-  document.getElementById("tab-poster").style.display = isEvent ? "none" : "block";
-  document.getElementById("btn-event").className = isEvent ? "" : "sec";
-  document.getElementById("btn-poster").className = isEvent ? "sec" : "";
-  if (!isEvent) redrawPoster();
+function toast(msg) {
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.style.display = "block";
+  clearTimeout(window.__toastTimer);
+  window.__toastTimer = setTimeout(() => { el.style.display = "none"; }, 2600);
+  if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred("success");
 }
 
-function headers() {
-  return {
-    "Content-Type": "application/json",
-    "X-Init-Data": tg.initData || "",
-  };
+function headers(extra = {}) {
+  return { "Content-Type": "application/json", "X-Init-Data": tg.initData || "", ...extra };
+}
+
+function switchTab(name) {
+  for (const t of ["event", "poster", "slots"]) {
+    document.getElementById(`tab-${t}`).style.display = t === name ? "block" : "none";
+    document.getElementById(`btn-${t}`).className = t === name ? "" : "sec";
+  }
+  if (name === "poster") redrawPoster();
+  if (name === "slots") loadSlots();
 }
 
 async function createEvent() {
+  if (isCreating) return;
   const title = document.getElementById("evTitle").value.trim();
   const event_time = document.getElementById("evTime").value.trim();
   const location = document.getElementById("evLocation").value.trim();
   const rawList = document.getElementById("evChecklist").value.trim();
-  const checklist = rawList
-    ? rawList.split(",").map((x) => x.trim()).filter(Boolean)
-    : [];
+  const checklist = rawList ? rawList.split(",").map((x) => x.trim()).filter(Boolean) : [];
 
   if (!title || !event_time) {
-    document.getElementById("evStatus").textContent = "Заполни название и время.";
+    toast("Заполни название и время");
     return;
   }
 
-  if (!API_BASE) {
-    document.getElementById("evStatus").textContent =
-      "Вставь HTTPS-ссылку туннеля в переменную API_BASE внутри app.js!";
-    return;
+  isCreating = true;
+  const btn = document.getElementById("createBtn");
+  btn.disabled = true;
+  if (!currentIdempotencyKey) {
+    currentIdempotencyKey = `${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
   }
 
-  document.getElementById("evStatus").textContent = "Сохраняю...";
   try {
     const res = await fetch(`${API_BASE}/api/events`, {
       method: "POST",
-      headers: headers(),
+      headers: headers({ "X-Idempotency-Key": currentIdempotencyKey }),
       body: JSON.stringify({ title, event_time, location, checklist }),
     });
     if (!res.ok) {
-      const err = await res.text();
-      document.getElementById("evStatus").textContent = `Ошибка API: ${err}`;
+      toast(`Ошибка создания (${res.status})`);
       return;
     }
     currentEvent = await res.json();
-    document.getElementById("evStatus").textContent =
-      `Готово! Код: ev:${currentEvent.share_code}`;
+    currentIdempotencyKey = "";
+    document.getElementById("evStatus").textContent = `Создано: ${currentEvent.title} · ev:${currentEvent.share_code}`;
     document.getElementById("sendBtn").style.display = "inline-block";
+    toast(`Событие создано (ev:${currentEvent.share_code})`);
     redrawPoster();
-  } catch (e) {
-    document.getElementById("evStatus").textContent =
-      "Не удалось достучаться до API. Проверь, что туннель и uvicorn запущены.";
+  } catch {
+    toast("Нет связи с API");
+  } finally {
+    isCreating = false;
+    btn.disabled = false;
   }
 }
 
 function sendToChat() {
-  if (!currentEvent || !currentEvent.share_code || currentEvent.share_code === "preview") {
-    return;
-  }
-  const q = `ev:${currentEvent.share_code}`;
+  if (!currentEvent.share_code || currentEvent.share_code === "preview") return;
+  const query = `ev:${currentEvent.share_code}`;
   if (tg.switchInlineQuery) {
-    tg.switchInlineQuery(q, ["users", "groups", "supergroups"]);
-  } else {
-    tg.showAlert(`Скопируй и отправь в чат через бота: ${q}`);
+    tg.switchInlineQuery(query, ["users", "groups", "supergroups"]);
   }
+}
+
+function downloadPoster() {
+  redrawPoster();
+  const canvas = document.getElementById("cardCanvas");
+  const url = canvas.toDataURL("image/png");
+  const a = document.getElementById("downloadPng");
+  a.href = url;
+  a.download = `weekly-${currentEvent.share_code}.png`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  toast("PNG скачан");
 }
 
 function scanEventQr() {
   if (!tg.showScanQrPopup) {
-    document.getElementById("qrStatus").textContent =
-      "Сканер QR доступен только в мобильном клиенте Telegram.";
+    toast("QR-сканер доступен в мобильном Telegram");
     return;
   }
-  tg.showScanQrPopup({ text: "Наведи камеру на QR события" }, async (raw) => {
+  tg.showScanQrPopup({ text: "Наведи на QR события" }, async (raw) => {
     const code = String(raw || "").trim().replace(/^ev:/i, "");
     tg.closeScanQrPopup();
     if (!code) return true;
-
-    if (!API_BASE) {
-      document.getElementById("qrStatus").textContent = `Отсканирован код: ev:${code}`;
-      return true;
-    }
-
-    try {
-      const res = await fetch(`${API_BASE}/api/events/${encodeURIComponent(code)}`, {
-        headers: headers(),
-      });
-      if (!res.ok) {
-        document.getElementById("qrStatus").textContent = `Событие ev:${code} не найдено.`;
-        return true;
-      }
+    const res = await fetch(`${API_BASE}/api/events/${encodeURIComponent(code)}`, { headers: headers() });
+    if (res.ok) {
       currentEvent = await res.json();
-      document.getElementById("qrStatus").textContent = `Открыто: ${currentEvent.title}`;
+      document.getElementById("qrStatus").textContent = `Подставлено: ${currentEvent.title}`;
       document.getElementById("sendBtn").style.display = "inline-block";
       redrawPoster();
-    } catch {
-      document.getElementById("qrStatus").textContent = "Ошибка сети при загрузке события.";
+      toast("Событие загружено в афишу");
     }
     return true;
   });
 }
 
-function wrapLines(ctx, text, maxWidth) {
-  const words = String(text || "").split(/\s+/);
-  const lines = [];
-  let line = "";
-  for (const w of words) {
-    const test = line ? `${line} ${w}` : w;
-    if (ctx.measureText(test).width > maxWidth && line) {
-      lines.push(line);
-      line = w;
-    } else {
-      line = test;
+async function loadSlots() {
+  const code = currentEvent.share_code || "default";
+  try {
+    const res = await fetch(`${API_BASE}/api/events/${encodeURIComponent(code)}/slots`, { headers: headers() });
+    if (res.ok) {
+      const data = await res.json();
+      slotsState = data.slots || {};
+      bestSlotKey = data.best_slot || null;
+    }
+  } catch {}
+  renderSlotsGrid();
+}
+
+function renderSlotsGrid() {
+  const uid = String(tg.initDataUnsafe?.user?.id || "local");
+  const grid = document.getElementById("slotsGrid");
+  grid.innerHTML = `<div class="cell hdr">Время</div>` + DAYS.map((d) => `<div class="cell hdr">${DAY_LABELS[d]}</div>`).join("");
+
+  for (const t of TIMES) {
+    grid.innerHTML += `<div class="cell hdr">${t}</div>`;
+    for (const d of DAYS) {
+      const key = `${d}_${t}`;
+      const state = slotsState[key]?.[uid] || "free";
+      const isBest = key === bestSlotKey;
+      grid.innerHTML += `
+        <div class="cell ${state} ${isBest ? "best" : ""}" onclick="toggleSlot('${key}','${state}')">
+          ${state === "busy" ? "🟢" : "🔴"}${isBest ? "★" : ""}
+        </div>`;
     }
   }
-  if (line) lines.push(line);
-  return lines;
+  document.getElementById("bestSlotText").textContent = bestSlotKey
+    ? `★ Идеальный слот: ${bestSlotKey.replace("_", " ")}`
+    : "Отметьте слоты — система подсветит лучший";
+}
+
+async function toggleSlot(slotKey, prevState) {
+  const nextState = prevState === "free" ? "busy" : "free";
+  const uid = String(tg.initDataUnsafe?.user?.id || "local");
+  slotsState[slotKey] = { ...(slotsState[slotKey] || {}), [uid]: nextState };
+  renderSlotsGrid();
+
+  const code = currentEvent.share_code || "default";
+  try {
+    const res = await fetch(`${API_BASE}/api/events/${encodeURIComponent(code)}/slots`, {
+      method: "POST",
+      headers: headers(),
+      body: JSON.stringify({ slot_key: slotKey, state: nextState }),
+    });
+    if (res.ok) {
+      const data = await res.json();
+      slotsState = data.slots || slotsState;
+      bestSlotKey = data.best_slot || null;
+      renderSlotsGrid();
+    }
+  } catch {}
+}
+
+async function supportStars(stars) {
+  try {
+    const res = await fetch(`${API_BASE}/api/stars/invoice`, {
+      method: "POST",
+      headers: headers(),
+      body: JSON.stringify({ stars }),
+    });
+    if (!res.ok) {
+      toast("Не удалось создать счёт Stars");
+      return;
+    }
+    const { invoice_link } = await res.json();
+    tg.openInvoice(invoice_link, (status) => {
+      if (status === "paid") toast("Спасибо за оплату в Stars!");
+    });
+  } catch {
+    toast("Ошибка при открытии Stars");
+  }
 }
 
 function redrawPoster() {
@@ -155,31 +224,20 @@ function redrawPoster() {
 
   ctx.fillStyle = bg;
   ctx.fillRect(0, 0, canvas.width, canvas.height);
-
   ctx.fillStyle = accent;
   ctx.font = "700 36px sans-serif";
   ctx.fillText(`WEEKLYGO · ev:${currentEvent.share_code}`, 72, 110);
 
   ctx.fillStyle = fg;
   ctx.font = "800 64px sans-serif";
-  let y = 220;
-  for (const line of wrapLines(ctx, currentEvent.title, 930)) {
-    ctx.fillText(line, 72, y);
-    y += 78;
-  }
-
+  ctx.fillText(currentEvent.title || "Встреча", 72, 230);
   ctx.font = "500 40px sans-serif";
-  ctx.fillText(`Когда: ${currentEvent.event_time}`, 72, y + 30);
-  if (currentEvent.location) {
-    ctx.fillText(`Где: ${currentEvent.location}`, 72, y + 90);
+  ctx.fillText(`Когда: ${currentEvent.event_time || "—"}`, 72, 330);
+  if (currentEvent.location) ctx.fillText(`Где: ${currentEvent.location}`, 72, 395);
+  if (bestSlotKey) {
+    ctx.fillStyle = "#facc15";
+    ctx.fillText(`★ Лучший слот: ${bestSlotKey.replace("_", " ")}`, 72, 480);
   }
-
-  const goingCount = (currentEvent.rsvp || []).filter((x) => x.status === "going").length;
-  ctx.fillStyle = accent;
-  ctx.fillText(`Идут: ${goingCount}`, 72, canvas.height - 120);
-
-  const link = document.getElementById("downloadPng");
-  link.href = canvas.toDataURL("image/png");
 }
 
 redrawPoster();
