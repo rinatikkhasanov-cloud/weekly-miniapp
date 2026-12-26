@@ -3,73 +3,64 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Weekly Mini App</title>
+  <title>WeeklyGo</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     :root { --bg: #0f172a; --card: rgba(255,255,255,0.07); --txt: #f8fafc; --accent: #38bdf8; }
     body { margin: 14px; font-family: system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--txt); }
-    .tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 12px; }
-    .box { background: var(--card); border-radius: 14px; padding: 12px; margin-bottom: 12px; }
+    .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+    .box { background: var(--card); border-radius: 14px; padding: 14px; margin-bottom: 12px; }
     .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-    input, textarea, select { width: 100%; box-sizing: border-box; padding: 10px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.16); background: rgba(0,0,0,0.25); color: var(--txt); margin-bottom: 8px; }
-    button { padding: 10px 12px; border-radius: 10px; border: 0; background: var(--accent); color: #06121f; font-weight: 700; cursor: pointer; }
+    input, textarea, select {
+      width: 100%; box-sizing: border-box; padding: 10px 12px; border-radius: 10px;
+      border: 1px solid rgba(255,255,255,0.16); background: rgba(0,0,0,0.25);
+      color: var(--txt); margin-bottom: 10px; font-size: 14px;
+    }
+    button {
+      padding: 10px 14px; border-radius: 10px; border: 0;
+      background: var(--accent); color: #06121f; font-weight: 700; cursor: pointer;
+    }
     button.sec { background: rgba(255,255,255,0.14); color: var(--txt); }
-    .item { display: flex; justify-content: space-between; gap: 8px; padding: 8px 0; border-bottom: 1px solid rgba(255,255,255,0.08); }
-    canvas { width: 100%; max-width: 420px; border-radius: 16px; display: block; margin-top: 10px; }
-    a.dl { display: inline-block; padding: 10px 12px; border-radius: 10px; background: #22c55e; color: #052e16; font-weight: 700; text-decoration: none; }
+    canvas { width: 100%; max-width: 420px; border-radius: 16px; display: block; margin-top: 12px; }
+    a.dl {
+      display: inline-block; padding: 10px 14px; border-radius: 10px;
+      background: #22c55e; color: #052e16; font-weight: 700; text-decoration: none;
+    }
+    .status { margin-top: 10px; font-size: 14px; opacity: 0.9; }
   </style>
 </head>
 <body>
   <div class="tabs">
-    <button class="sec" onclick="switchTab('event')">Событие</button>
-    <button class="sec" onclick="switchTab('qr')">QR</button>
-    <button class="sec" onclick="switchTab('shot')">Скрин</button>
-    <button class="sec" onclick="switchTab('date')">Анонимка</button>
+    <button id="btn-event" onclick="switchTab('event')">Событие</button>
+    <button id="btn-poster" class="sec" onclick="switchTab('poster')">Афиша</button>
   </div>
 
   <div id="tab-event" class="box">
+    <h3 style="margin:0 0 12px 0">Создать событие</h3>
+    <input id="evTitle" placeholder="Название (например: Настолки у Макса)" />
+    <input id="evTime" placeholder="Когда (например: Пятница, 20:00)" />
+    <input id="evLocation" placeholder="Где (необязательно)" />
+    <textarea id="evChecklist" rows="2" placeholder="Что взять? Через запятую (Пицца, Сок, Плед)"></textarea>
     <div class="row">
-      <input id="codeInput" style="flex:1;margin:0" placeholder="Код ev:d18ff3 или d18ff3" />
-      <button onclick="loadEvent()">Открыть</button>
+      <button onclick="createEvent()">Создать</button>
+      <button id="sendBtn" class="sec" style="display:none" onclick="sendToChat()">Отправить в чат</button>
     </div>
-    <div id="eventView" style="margin-top:10px"></div>
+    <div id="evStatus" class="status"></div>
   </div>
 
-  <div id="tab-qr" class="box" style="display:none">
-    <p>Сканируй QR-код события прямо из Telegram.</p>
-    <button onclick="scanEventQr()">Открыть сканер QR</button>
-    <div id="qrStatus" style="margin-top:8px"></div>
-  </div>
-
-  <div id="tab-shot" class="box" style="display:none">
+  <div id="tab-poster" class="box" style="display:none">
     <div class="row">
-      <select id="themeSelect" style="width:auto;margin:0" onchange="redrawShot()">
+      <select id="themeSelect" style="width:auto;margin:0" onchange="redrawPoster()">
         <option value="neon">Neon Night</option>
         <option value="sunset">Sunset Grain</option>
         <option value="alpine">Alpine Mint</option>
         <option value="paper">Minimal Paper</option>
       </select>
       <a id="downloadPng" class="dl" download="weekly-card.png">Скачать PNG</a>
+      <button class="sec" onclick="scanEventQr()">Сканировать QR</button>
     </div>
+    <div id="qrStatus" class="status"></div>
     <canvas id="cardCanvas"></canvas>
-  </div>
-
-  <div id="tab-date" class="box" style="display:none">
-    <h3>Создать анонимное приглашение</h3>
-    <input id="targetHint" placeholder="Подсказка (например: из группы Б)" />
-    <input id="datePlace" placeholder="Где (кофейня, каток...)" />
-    <input id="dateWhen" placeholder="Когда (пятница 19:00)" />
-    <textarea id="dateNote" rows="2" placeholder="Записка"></textarea>
-    <button onclick="createAnonInvite()">Создать</button>
-    <div id="anonCreated" style="margin-top:8px"></div>
-
-    <hr style="opacity:.15;margin:14px 0" />
-    <h3>Открыть по коду</h3>
-    <div class="row">
-      <input id="anonCodeInput" style="flex:1;margin:0" placeholder="Код приглашения" />
-      <button class="sec" onclick="loadAnonInvite()">Найти</button>
-    </div>
-    <div id="anonView" style="margin-top:10px"></div>
   </div>
 
   <script src="./app.js"></script>
