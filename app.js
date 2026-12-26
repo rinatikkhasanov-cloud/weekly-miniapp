@@ -2,23 +2,26 @@ const tg = window.Telegram.WebApp;
 tg.ready();
 tg.expand();
 
-// Подставь свой HTTPS-URL FastAPI (например, https://xxxx.trycloudflare.com)
+// ВСТАВЬ СЮДА свой HTTPS-URL туннеля (например: "https://xxxx.trycloudflare.com")
+// Без слэша на конце!
 const API_BASE = "";
 
 let currentEvent = {
-  share_code: "d18ff3",
-  title: "Горнолыжка БАННОЕ",
-  event_time: "Среда, 15:00",
-  location: "Склоны",
+  share_code: "preview",
+  title: "Встреча с друзьями",
+  event_time: "Пятница, 20:00",
+  location: "",
   rsvp: [],
   checklist: [],
 };
 
 function switchTab(name) {
-  for (const id of ["event", "qr", "shot", "date"]) {
-    document.getElementById(`tab-${id}`).style.display = id === name ? "block" : "none";
-  }
-  if (name === "shot") redrawShot();
+  const isEvent = name === "event";
+  document.getElementById("tab-event").style.display = isEvent ? "block" : "none";
+  document.getElementById("tab-poster").style.display = isEvent ? "none" : "block";
+  document.getElementById("btn-event").className = isEvent ? "" : "sec";
+  document.getElementById("btn-poster").className = isEvent ? "sec" : "";
+  if (!isEvent) redrawPoster();
 }
 
 function headers() {
@@ -28,94 +31,94 @@ function headers() {
   };
 }
 
+async function createEvent() {
+  const title = document.getElementById("evTitle").value.trim();
+  const event_time = document.getElementById("evTime").value.trim();
+  const location = document.getElementById("evLocation").value.trim();
+  const rawList = document.getElementById("evChecklist").value.trim();
+  const checklist = rawList
+    ? rawList.split(",").map((x) => x.trim()).filter(Boolean)
+    : [];
+
+  if (!title || !event_time) {
+    document.getElementById("evStatus").textContent = "Заполни название и время.";
+    return;
+  }
+
+  if (!API_BASE) {
+    document.getElementById("evStatus").textContent =
+      "Вставь HTTPS-ссылку туннеля в переменную API_BASE внутри app.js!";
+    return;
+  }
+
+  document.getElementById("evStatus").textContent = "Сохраняю...";
+  try {
+    const res = await fetch(`${API_BASE}/api/events`, {
+      method: "POST",
+      headers: headers(),
+      body: JSON.stringify({ title, event_time, location, checklist }),
+    });
+    if (!res.ok) {
+      const err = await res.text();
+      document.getElementById("evStatus").textContent = `Ошибка API: ${err}`;
+      return;
+    }
+    currentEvent = await res.json();
+    document.getElementById("evStatus").textContent =
+      `Готово! Код: ev:${currentEvent.share_code}`;
+    document.getElementById("sendBtn").style.display = "inline-block";
+    redrawPoster();
+  } catch (e) {
+    document.getElementById("evStatus").textContent =
+      "Не удалось достучаться до API. Проверь, что туннель и uvicorn запущены.";
+  }
+}
+
+function sendToChat() {
+  if (!currentEvent || !currentEvent.share_code || currentEvent.share_code === "preview") {
+    return;
+  }
+  const q = `ev:${currentEvent.share_code}`;
+  if (tg.switchInlineQuery) {
+    tg.switchInlineQuery(q, ["users", "groups", "supergroups"]);
+  } else {
+    tg.showAlert(`Скопируй и отправь в чат через бота: ${q}`);
+  }
+}
+
 function scanEventQr() {
   if (!tg.showScanQrPopup) {
-    document.getElementById("qrStatus").textContent = "Сканер QR доступен только в мобильном Telegram.";
+    document.getElementById("qrStatus").textContent =
+      "Сканер QR доступен только в мобильном клиенте Telegram.";
     return;
   }
-  tg.showScanQrPopup({ text: "Наведи камеру на QR события Weekly" }, (raw) => {
+  tg.showScanQrPopup({ text: "Наведи камеру на QR события" }, async (raw) => {
     const code = String(raw || "").trim().replace(/^ev:/i, "");
-    document.getElementById("codeInput").value = code;
-    document.getElementById("qrStatus").textContent = `Найден код: ${code}`;
     tg.closeScanQrPopup();
-    switchTab("event");
-    loadEvent();
+    if (!code) return true;
+
+    if (!API_BASE) {
+      document.getElementById("qrStatus").textContent = `Отсканирован код: ev:${code}`;
+      return true;
+    }
+
+    try {
+      const res = await fetch(`${API_BASE}/api/events/${encodeURIComponent(code)}`, {
+        headers: headers(),
+      });
+      if (!res.ok) {
+        document.getElementById("qrStatus").textContent = `Событие ev:${code} не найдено.`;
+        return true;
+      }
+      currentEvent = await res.json();
+      document.getElementById("qrStatus").textContent = `Открыто: ${currentEvent.title}`;
+      document.getElementById("sendBtn").style.display = "inline-block";
+      redrawPoster();
+    } catch {
+      document.getElementById("qrStatus").textContent = "Ошибка сети при загрузке события.";
+    }
     return true;
   });
-}
-
-async function loadEvent() {
-  const raw = document.getElementById("codeInput").value.trim().replace(/^ev:/i, "");
-  if (!raw) return;
-
-  if (!API_BASE) {
-    currentEvent.share_code = raw;
-    renderEvent();
-    return;
-  }
-
-  const res = await fetch(`${API_BASE}/api/events/${encodeURIComponent(raw)}`, {
-    headers: headers(),
-  });
-  if (!res.ok) {
-    document.getElementById("eventView").textContent = "Событие не найдено.";
-    return;
-  }
-  currentEvent = await res.json();
-  renderEvent();
-}
-
-function renderEvent() {
-  const going = (currentEvent.rsvp || []).filter((x) => x.status === "going").map((x) => x.name);
-  const maybe = (currentEvent.rsvp || []).filter((x) => x.status === "maybe").map((x) => x.name);
-  const no = (currentEvent.rsvp || []).filter((x) => x.status === "no").map((x) => x.name);
-
-  const checklistHtml = (currentEvent.checklist || [])
-    .map(
-      (item) => `
-      <div class="item">
-        <span>${esc(item.title)} — <b>${esc(item.assigned_name || "свободно")}</b></span>
-        <button class="sec" onclick="toggleItem(${item.id})">Взять</button>
-      </div>`
-    )
-    .join("");
-
-  document.getElementById("eventView").innerHTML = `
-    <h3 style="margin:4px 0">${esc(currentEvent.title)}</h3>
-    <div>Когда: ${esc(currentEvent.event_time)}</div>
-    <div>Где: ${esc(currentEvent.location || "—")}</div>
-    <div style="margin-top:8px">Идут (${going.length}): ${esc(going.join(", ") || "—")}</div>
-    <div>Позже (${maybe.length}): ${esc(maybe.join(", ") || "—")}</div>
-    <div>Не иду (${no.length}): ${esc(no.join(", ") || "—")}</div>
-    <div class="row" style="margin-top:10px">
-      <button onclick="sendRsvp('going')">Иду</button>
-      <button class="sec" onclick="sendRsvp('maybe')">Позже</button>
-      <button class="sec" onclick="sendRsvp('no')">Не иду</button>
-    </div>
-    <div style="margin-top:12px">${checklistHtml}</div>
-  `;
-}
-
-async function sendRsvp(status) {
-  if (!API_BASE) {
-    tg.showAlert(`Локальный тест: ${status}. Подключи API_BASE для записи в БД.`);
-    return;
-  }
-  await fetch(`${API_BASE}/api/events/${encodeURIComponent(currentEvent.share_code)}/rsvp`, {
-    method: "POST",
-    headers: headers(),
-    body: JSON.stringify({ status }),
-  });
-  await loadEvent();
-}
-
-async function toggleItem(itemId) {
-  if (!API_BASE) return;
-  await fetch(
-    `${API_BASE}/api/events/${encodeURIComponent(currentEvent.share_code)}/checklist/${itemId}/toggle`,
-    { method: "POST", headers: headers() }
-  );
-  await loadEvent();
 }
 
 function wrapLines(ctx, text, maxWidth) {
@@ -135,7 +138,7 @@ function wrapLines(ctx, text, maxWidth) {
   return lines;
 }
 
-function redrawShot() {
+function redrawPoster() {
   const theme = document.getElementById("themeSelect").value;
   const palettes = {
     neon: ["#0f172a", "#38bdf8", "#f8fafc"],
@@ -155,7 +158,7 @@ function redrawShot() {
 
   ctx.fillStyle = accent;
   ctx.font = "700 36px sans-serif";
-  ctx.fillText(`WEEKLY · ev:${currentEvent.share_code}`, 72, 110);
+  ctx.fillText(`WEEKLYGO · ev:${currentEvent.share_code}`, 72, 110);
 
   ctx.fillStyle = fg;
   ctx.font = "800 64px sans-serif";
@@ -179,63 +182,4 @@ function redrawShot() {
   link.href = canvas.toDataURL("image/png");
 }
 
-async function createAnonInvite() {
-  const payload = {
-    target_hint: document.getElementById("targetHint").value.trim(),
-    place: document.getElementById("datePlace").value.trim(),
-    when_text: document.getElementById("dateWhen").value.trim(),
-    note: document.getElementById("dateNote").value.trim(),
-  };
-  if (!API_BASE) {
-    document.getElementById("anonCreated").textContent = "Подключи API_BASE для сохранения в БД.";
-    return;
-  }
-  const res = await fetch(`${API_BASE}/api/anon-invites`, {
-    method: "POST",
-    headers: headers(),
-    body: JSON.stringify(payload),
-  });
-  const data = await res.json();
-  document.getElementById("anonCreated").textContent = `Код: ${data.code}`;
-}
-
-async function loadAnonInvite() {
-  const code = document.getElementById("anonCodeInput").value.trim();
-  if (!code || !API_BASE) return;
-  const res = await fetch(`${API_BASE}/api/anon-invites/${encodeURIComponent(code)}`, {
-    headers: headers(),
-  });
-  if (!res.ok) {
-    document.getElementById("anonView").textContent = "Не найдено.";
-    return;
-  }
-  const inv = await res.json();
-  document.getElementById("anonView").innerHTML = `
-    <div><b>Подсказка:</b> ${esc(inv.target_hint)}</div>
-    <div><b>Где:</b> ${esc(inv.place)}</div>
-    <div><b>Когда:</b> ${esc(inv.when_text)}</div>
-    <div><b>Записка:</b> ${esc(inv.note || "—")}</div>
-    <div><b>Статус:</b> ${esc(inv.status)}</div>
-    <div class="row" style="margin-top:8px">
-      <button onclick="respondAnon('${esc(inv.code)}','accepted')">Принять</button>
-      <button class="sec" onclick="respondAnon('${esc(inv.code)}','declined')">Отклонить</button>
-    </div>
-  `;
-}
-
-async function respondAnon(code, decision) {
-  await fetch(`${API_BASE}/api/anon-invites/${encodeURIComponent(code)}/respond`, {
-    method: "POST",
-    headers: headers(),
-    body: JSON.stringify({ decision }),
-  });
-  await loadAnonInvite();
-}
-
-function esc(s) {
-  return String(s).replace(/[&<>"']/g, (c) => ({
-    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
-  }[c]));
-}
-
-renderEvent();
+redrawPoster();
