@@ -5,27 +5,125 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>WeeklyGo</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <style>
-    :root { --bg:#0f172a; --card:rgba(255,255,255,0.07); --txt:#f8fafc; --accent:#38bdf8; --ok:#22c55e; }
-    body { margin:14px; font-family:system-ui,-apple-system,sans-serif; background:var(--bg); color:var(--txt); }
-    .top { display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; }
-    .stars { background:linear-gradient(135deg,#f59e0b,#eab308); color:#111; font-weight:800; border:0; border-radius:10px; padding:8px 12px; cursor:pointer; }
-    .tabs { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:12px; }
-    .box { background:var(--card); border-radius:14px; padding:14px; margin-bottom:12px; }
-    .row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
-    input, textarea, select { width:100%; box-sizing:border-box; padding:10px 12px; border-radius:10px; border:1px solid rgba(255,255,255,0.16); background:rgba(0,0,0,0.25); color:var(--txt); margin-bottom:10px; font-size:14px; }
-    button { padding:10px 14px; border-radius:10px; border:0; background:var(--accent); color:#06121f; font-weight:700; cursor:pointer; }
-    button.sec { background:rgba(255,255,255,0.14); color:var(--txt); }
-    button.ok { background:var(--ok); color:#052e16; }
-    canvas { width:100%; max-width:420px; border-radius:16px; display:block; margin-top:12px; }
-    #qrHidden { display:none; }
-    .toast { position:fixed; left:14px; right:14px; bottom:14px; background:#111827; border:1px solid var(--accent); padding:12px 14px; border-radius:12px; display:none; z-index:99; font-weight:600; }
+    :root {
+      --bg: #0b1020;
+      --card: rgba(255, 255, 255, 0.06);
+      --border: rgba(255, 255, 255, 0.12);
+      --txt: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 14px;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: radial-gradient(circle at top, #172554 0%, var(--bg) 55%);
+      color: var(--txt);
+      min-height: 100vh;
+    }
+    .top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .brand {
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: 0.3px;
+    }
+    .stars {
+      background: linear-gradient(135deg, #f59e0b, #fde047);
+      color: #111827;
+      font-weight: 800;
+      border: 0;
+      border-radius: 12px;
+      padding: 9px 13px;
+      cursor: pointer;
+    }
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 14px;
+      backdrop-filter: blur(10px);
+    }
+    input, textarea, select {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: rgba(2, 6, 23, 0.55);
+      color: var(--txt);
+      margin-bottom: 10px;
+      font-size: 14px;
+      outline: none;
+    }
+    input:focus, textarea:focus, select:focus {
+      border-color: var(--accent);
+    }
+    .row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    button {
+      padding: 11px 14px;
+      border-radius: 12px;
+      border: 0;
+      background: var(--accent);
+      color: #04101d;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 14px;
+    }
+    button.sec {
+      background: rgba(255, 255, 255, 0.12);
+      color: var(--txt);
+    }
+    .hint {
+      color: var(--muted);
+      font-size: 13px;
+      margin-top: 8px;
+    }
+    canvas {
+      width: 100%;
+      max-width: 440px;
+      border-radius: 20px;
+      display: block;
+      margin-top: 12px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+    }
+    .toast {
+      position: fixed;
+      left: 14px;
+      right: 14px;
+      bottom: 14px;
+      background: #0f172a;
+      border: 1px solid var(--accent);
+      color: var(--txt);
+      padding: 12px 14px;
+      border-radius: 14px;
+      display: none;
+      z-index: 99;
+      font-weight: 600;
+      text-align: center;
+    }
   </style>
 </head>
 <body>
   <div class="top">
-    <b>WeeklyGo</b>
+    <div class="brand">WeeklyGo</div>
     <button class="stars" onclick="openStars()">⭐ Поддержать</button>
   </div>
 
@@ -35,95 +133,32 @@
   </div>
 
   <div id="tab-event" class="box">
-    <h3 style="margin:0 0 10px 0">Карточка события</h3>
-    <input id="evCode" placeholder="Код (например: d18ff3)" />
+    <input id="evCode" placeholder="Код события (например: d18ff3)" />
     <input id="evTitle" placeholder="Название встречи" />
-    <input id="evTime" placeholder="Когда (например: Пятница, 20:00)" />
+    <input id="evTime" placeholder="Когда (например: 31 декабря, 22:00)" />
     <input id="evLocation" placeholder="Где (необязательно)" />
     <textarea id="evChecklist" rows="2" placeholder="Что взять? Через запятую"></textarea>
-    <textarea id="evMembers" rows="3" placeholder="Участники по строкам: Имя — идут / под вопросом / не идут"></textarea>
-
     <div class="row">
       <button onclick="applyEvent()">Применить к афише</button>
       <button class="sec" onclick="sendToChat()">Отправить в чат</button>
-      <button class="ok" onclick="exportMembers('text')">Копировать список</button>
-      <button class="sec" onclick="exportMembers('csv')">CSV</button>
     </div>
-    <div id="evStatus" style="margin-top:10px;font-size:14px"></div>
+    <div id="evStatus" class="hint">Заполни карточку — она сразу перенесётся в афишу и QR.</div>
   </div>
 
   <div id="tab-poster" class="box" style="display:none">
     <div class="row">
-      <select id="themeSelect" style="width:auto;margin:0" onchange="redrawPoster()">
-        <option value="neon">Neon Night</option>
-        <option value="sunset">Sunset Grain</option>
-        <option value="alpine">Alpine Mint</option>
-        <option value="paper">Minimal Paper</option>
-      </select>
-      <button onclick="downloadPoster()">Скачать / Поделиться</button>
-      <button class="sec" onclick="scanEventQr()">Сканировать QR</button>
-    </div>
-    <div id="qrStatus" style="margin-top:8px;font-size:14px"></div>
-    <div id="qrHidden"></div>
-    <canvas id="cardCanvas"></canvas>
-  </div>
-
-  <div id="toast" class="toast"></div>
-  <script src="./app.js"></script>
-</body>
-</html><!doctype html>
-<html lang="ru">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>WeeklyGo</title>
-  <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <style>
-    :root { --bg:#0f172a; --card:rgba(255,255,255,0.07); --txt:#f8fafc; --accent:#38bdf8; --ok:#22c55e; }
-    body { margin:14px; font-family:system-ui,-apple-system,sans-serif; background:var(--bg); color:var(--txt); }
-    .tabs { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:12px; }
-    .box { background:var(--card); border-radius:14px; padding:14px; margin-bottom:12px; }
-    .row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
-    input, textarea, select { width:100%; box-sizing:border-box; padding:10px 12px; border-radius:10px; border:1px solid rgba(255,255,255,0.16); background:rgba(0,0,0,0.25); color:var(--txt); margin-bottom:10px; font-size:14px; }
-    button { padding:10px 14px; border-radius:10px; border:0; background:var(--accent); color:#06121f; font-weight:700; cursor:pointer; }
-    button.sec { background:rgba(255,255,255,0.14); color:var(--txt); }
-    canvas { width:100%; max-width:420px; border-radius:16px; display:block; margin-top:12px; }
-    .toast { position:fixed; left:14px; right:14px; bottom:14px; background:#111827; border:1px solid var(--accent); padding:12px 14px; border-radius:12px; display:none; z-index:99; font-weight:600; }
-  </style>
-</head>
-<body>
-  <div class="tabs">
-    <button id="btn-event" onclick="switchTab('event')">Событие</button>
-    <button id="btn-poster" class="sec" onclick="switchTab('poster')">Афиша</button>
-  </div>
-
-  <div id="tab-event" class="box">
-    <h3 style="margin:0 0 10px 0">Карточка для отправки</h3>
-    <input id="evCode" placeholder="Код из бота (например: d18ff3 или ev:d18ff3)" />
-    <input id="evTitle" placeholder="Название (например: Настолки у Макса)" />
-    <input id="evTime" placeholder="Когда (например: Пятница, 20:00)" />
-    <input id="evLocation" placeholder="Где (необязательно)" />
-    <textarea id="evChecklist" rows="2" placeholder="Что взять? Через запятую"></textarea>
-    <div class="row">
-      <button id="applyBtn" onclick="applyEvent()">Применить к афише</button>
-      <button class="sec" onclick="sendToChat()">Отправить в чат</button>
-    </div>
-    <div id="evStatus" style="margin-top:10px;font-size:14px"></div>
-  </div>
-
-  <div id="tab-poster" class="box" style="display:none">
-    <div class="row">
-      <select id="themeSelect" style="width:auto;margin:0" onchange="redrawPoster()">
-        <option value="neon">Neon Night</option>
-        <option value="sunset">Sunset Grain</option>
-        <option value="alpine">Alpine Mint</option>
-        <option value="paper">Minimal Paper</option>
+      <select id="themeSelect" style="flex:1;min-width:160px;margin:0" onchange="redrawPoster()">
+        <option value="newyear">🎄 Новогодний</option>
+        <option value="love">💘 Любовный / Романтика</option>
+        <option value="neon">⚡ Neon Night</option>
+        <option value="sunset">🌅 Sunset Grain</option>
+        <option value="alpine">🏔️ Alpine Mint</option>
+        <option value="paper">📄 Minimal Paper</option>
       </select>
       <button onclick="downloadPoster()">Скачать PNG</button>
-      <button class="sec" onclick="scanEventQr()">Сканировать QR</button>
+      <button class="sec" onclick="scanEventQr()">QR-сканер</button>
     </div>
-    <a id="downloadPng" style="display:none"></a>
-    <div id="qrStatus" style="margin-top:8px;font-size:14px"></div>
+    <div id="qrStatus" class="hint"></div>
     <canvas id="cardCanvas"></canvas>
   </div>
 
