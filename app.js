@@ -4,7 +4,7 @@ tg.expand();
 
 // ВСТАВЬ СЮДА свой HTTPS-URL туннеля (например: "https://xxxx.trycloudflare.com")
 // Без слэша на конце!
-const API_BASE = "";
+const API_BASE = "https://vessels-flame-broker-warner.trycloudflare.com";
 
 let currentEvent = {
   share_code: "preview",
