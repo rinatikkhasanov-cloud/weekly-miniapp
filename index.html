@@ -6,46 +6,51 @@
   <title>WeeklyGo</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
-    :root { --bg: #0f172a; --card: rgba(255,255,255,0.07); --txt: #f8fafc; --accent: #38bdf8; }
-    body { margin: 14px; font-family: system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--txt); }
-    .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
-    .box { background: var(--card); border-radius: 14px; padding: 14px; margin-bottom: 12px; }
-    .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-    input, textarea, select {
-      width: 100%; box-sizing: border-box; padding: 10px 12px; border-radius: 10px;
-      border: 1px solid rgba(255,255,255,0.16); background: rgba(0,0,0,0.25);
-      color: var(--txt); margin-bottom: 10px; font-size: 14px;
-    }
-    button {
-      padding: 10px 14px; border-radius: 10px; border: 0;
-      background: var(--accent); color: #06121f; font-weight: 700; cursor: pointer;
-    }
-    button.sec { background: rgba(255,255,255,0.14); color: var(--txt); }
-    canvas { width: 100%; max-width: 420px; border-radius: 16px; display: block; margin-top: 12px; }
-    a.dl {
-      display: inline-block; padding: 10px 14px; border-radius: 10px;
-      background: #22c55e; color: #052e16; font-weight: 700; text-decoration: none;
-    }
-    .status { margin-top: 10px; font-size: 14px; opacity: 0.9; }
+    :root { --bg:#0f172a; --card:rgba(255,255,255,0.07); --txt:#f8fafc; --accent:#38bdf8; --ok:#22c55e; --bad:#ef4444; --gold:#facc15; }
+    body { margin:14px; font-family:system-ui,-apple-system,sans-serif; background:var(--bg); color:var(--txt); }
+    .topbar { display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px; }
+    .stars-btn { background:linear-gradient(135deg,#f59e0b,#eab308); color:#111827; font-weight:800; padding:8px 12px; border-radius:10px; border:0; cursor:pointer; }
+    .tabs { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin-bottom:12px; }
+    .box { background:var(--card); border-radius:14px; padding:14px; margin-bottom:12px; }
+    .row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+    input, textarea, select { width:100%; box-sizing:border-box; padding:10px 12px; border-radius:10px; border:1px solid rgba(255,255,255,0.16); background:rgba(0,0,0,0.25); color:var(--txt); margin-bottom:10px; font-size:14px; }
+    button { padding:10px 14px; border-radius:10px; border:0; background:var(--accent); color:#06121f; font-weight:700; cursor:pointer; }
+    button:disabled { opacity:0.5; cursor:not-allowed; }
+    button.sec { background:rgba(255,255,255,0.14); color:var(--txt); }
+    a.dl { display:inline-block; padding:10px 14px; border-radius:10px; background:var(--ok); color:#052e16; font-weight:700; text-decoration:none; }
+    canvas { width:100%; max-width:420px; border-radius:16px; display:block; margin-top:12px; }
+    .grid { display:grid; grid-template-columns:74px repeat(7,1fr); gap:4px; overflow-x:auto; }
+    .cell { padding:8px 4px; border-radius:8px; text-align:center; font-size:12px; font-weight:700; cursor:pointer; border:1px solid rgba(255,255,255,0.08); }
+    .hdr { background:rgba(255,255,255,0.08); cursor:default; }
+    .free { background:rgba(239,68,68,0.28); border-color:var(--bad); }
+    .busy { background:rgba(34,197,94,0.28); border-color:var(--ok); }
+    .best { outline:2px solid var(--gold); box-shadow:0 0 0 2px rgba(250,204,21,0.35); }
+    .toast { position:fixed; left:14px; right:14px; bottom:14px; background:#111827; border:1px solid var(--accent); padding:12px 14px; border-radius:12px; display:none; z-index:99; font-weight:600; }
   </style>
 </head>
 <body>
+  <div class="topbar">
+    <b>WeeklyGo</b>
+    <button class="stars-btn" onclick="supportStars(25)">⭐ Поддержать (25)</button>
+  </div>
+
   <div class="tabs">
     <button id="btn-event" onclick="switchTab('event')">Событие</button>
     <button id="btn-poster" class="sec" onclick="switchTab('poster')">Афиша</button>
+    <button id="btn-slots" class="sec" onclick="switchTab('slots')">Слоты</button>
   </div>
 
   <div id="tab-event" class="box">
-    <h3 style="margin:0 0 12px 0">Создать событие</h3>
+    <h3 style="margin:0 0 10px 0">Создать событие</h3>
     <input id="evTitle" placeholder="Название (например: Настолки у Макса)" />
     <input id="evTime" placeholder="Когда (например: Пятница, 20:00)" />
     <input id="evLocation" placeholder="Где (необязательно)" />
-    <textarea id="evChecklist" rows="2" placeholder="Что взять? Через запятую (Пицца, Сок, Плед)"></textarea>
+    <textarea id="evChecklist" rows="2" placeholder="Что взять? Через запятую"></textarea>
     <div class="row">
-      <button onclick="createEvent()">Создать</button>
+      <button id="createBtn" onclick="createEvent()">Создать</button>
       <button id="sendBtn" class="sec" style="display:none" onclick="sendToChat()">Отправить в чат</button>
     </div>
-    <div id="evStatus" class="status"></div>
+    <div id="evStatus" style="margin-top:10px;font-size:14px"></div>
   </div>
 
   <div id="tab-poster" class="box" style="display:none">
@@ -56,13 +61,23 @@
         <option value="alpine">Alpine Mint</option>
         <option value="paper">Minimal Paper</option>
       </select>
-      <a id="downloadPng" class="dl" download="weekly-card.png">Скачать PNG</a>
+      <button onclick="downloadPoster()">Скачать PNG</button>
       <button class="sec" onclick="scanEventQr()">Сканировать QR</button>
     </div>
-    <div id="qrStatus" class="status"></div>
+    <a id="downloadPng" style="display:none"></a>
+    <div id="qrStatus" style="margin-top:8px;font-size:14px"></div>
     <canvas id="cardCanvas"></canvas>
   </div>
 
+  <div id="tab-slots" class="box" style="display:none">
+    <div style="margin-bottom:8px;font-size:13px">
+      🔴 свободен · 🟢 занят · <span style="color:var(--gold)">★ идеальный слот</span>
+    </div>
+    <div id="bestSlotText" style="margin-bottom:10px;font-weight:700"></div>
+    <div id="slotsGrid" class="grid"></div>
+  </div>
+
+  <div id="toast" class="toast"></div>
   <script src="./app.js"></script>
 </body>
 </html>
