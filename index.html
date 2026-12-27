@@ -3,6 +3,199 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WeeklyGo — Новогодние 3D-пригласительные</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.4/build/qrcode.min.js"></script>
+  <style>
+    :root {
+      --bg: #07101c;
+      --panel: rgba(255, 255, 255, 0.08);
+      --line: rgba(255, 255, 255, 0.18);
+      --text: #f8fafc;
+      --muted: #cbd5e1;
+      --gold: #fbbf24;
+      --cyan: #38bdf8;
+      --rose: #fb7185;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 14px;
+      font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background:
+        radial-gradient(circle at 12% 0%, rgba(251, 113, 133, 0.28), transparent 42%),
+        radial-gradient(circle at 88% 8%, rgba(251, 191, 36, 0.26), transparent 45%),
+        radial-gradient(circle at 50% 100%, rgba(56, 189, 248, 0.22), transparent 55%),
+        var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+    .wrap { max-width: 520px; margin: 0 auto; }
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+    .title {
+      font-size: 23px;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      background: linear-gradient(90deg, #fde047, #fb7185, #38bdf8);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    
+    .badge {
+      font-size: 12px;
+      font-weight: 800;
+      color: #0b1120;
+      background: linear-gradient(135deg, #fde047, #fb923c);
+      padding: 5px 11px;
+      border-radius: 999px;
+      box-shadow: 0 6px 20px rgba(251, 191, 36, 0.35);
+    }
+    .card {
+      background: linear-gradient(160deg, rgba(255, 255, 255, 0.11), rgba(255, 255, 255, 0.04));
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      padding: 15px;
+      backdrop-filter: blur(16px);
+      margin-bottom: 14px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+    }
+    label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: #fde68a;
+      margin: 0 0 6px 4px;
+      letter-spacing: 0.02em;
+    }
+    .field {
+      width: 100%;
+      padding: 13px 14px;
+      border-radius: 16px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background:
+        linear-gradient(135deg, rgba(56, 189, 248, 0.10), rgba(168, 85, 247, 0.08)),
+        rgba(10, 18, 34, 0.72);
+      color: #ffffff;
+      margin-bottom: 12px;
+      font-size: 14px;
+      outline: none;
+      transition: transform 0.15s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    }
+    .field::placeholder { color: rgba(226, 232, 240, 0.55); }
+    .field:focus {
+      transform: translateY(-1px);
+      border-color: #fde047;
+      box-shadow: 0 0 0 3px rgba(253, 224, 71, 0.22), 0 10px 24px rgba(0, 0, 0, 0.3);
+    }
+    .row {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+    .row .field { margin-bottom: 0; flex: 1; }
+    button {
+      padding: 13px 18px;
+      border-radius: 16px;
+      border: 0;
+      background: linear-gradient(135deg, #fde047, #fb7185 55%, #38bdf8);
+      color: #07101c;
+      font-weight: 900;
+      font-size: 14px;
+      cursor: pointer;
+      white-space: nowrap;
+      box-shadow: 0 12px 28px rgba(251, 113, 133, 0.32);
+      transition: transform 0.15s ease, filter 0.15s ease;
+    }
+    button:hover { filter: brightness(1.06); }
+    button:active { transform: translateY(2px) scale(0.98); }
+    .preview-box {
+      perspective: 1200px;
+      padding: 12px;
+    }
+    canvas#posterCanvas {
+      width: 100%;
+      border-radius: 28px;
+      display: block;
+      transform: rotateX(4deg) rotateY(-3deg);
+      transition: transform 0.25s ease;
+      box-shadow: 0 30px 75px rgba(0, 0, 0, 0.65);
+    }
+    .preview-box:hover canvas#posterCanvas {
+      transform: rotateX(0deg) rotateY(0deg);
+    }
+    .toast {
+      position: fixed;
+      left: 16px;
+      right: 16px;
+      bottom: 16px;
+      max-width: 480px;
+      margin: 0 auto;
+      background: rgba(10, 20, 34, 0.96);
+      border: 1px solid var(--gold);
+      color: var(--text);
+      padding: 12px 14px;
+      border-radius: 16px;
+      text-align: center;
+      font-weight: 700;
+      display: none;
+      z-index: 99;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="header">
+      <div class="title">WeeklyGo</div>
+      <div class="badge">Новый год · 3D</div>
+    </div>
+
+    <div class="card">
+      <label for="evTitle">Название встречи</label>
+      <input id="evTitle" class="field" placeholder="Например: Новогодняя ночь у друзей" />
+
+      <label for="evTime">Когда</label>
+      <input id="evTime" class="field" placeholder="Например: 31 декабря, 22:30" />
+
+      <label for="evLocation">Где</label>
+      <input id="evLocation" class="field" placeholder="Например: Лофт на Садовой (необязательно)" />
+
+      <label for="evChecklist">Что взять</label>
+      <textarea id="evChecklist" class="field" rows="2" placeholder="Например: Мандарины, плед, настолки"></textarea>
+
+      <div class="row">
+        <select id="posterTheme" class="field" aria-label="Стиль пригласительного">
+          <option value="ny_emerald">Изумрудный 3D</option>
+          <option value="ny_crimson">Рубиновый бархат 3D</option>
+          <option value="ny_midnight">Полночный салют 3D</option>
+          <option value="rust_3d">Rust · Краб 3D</option>
+          <option value="python_3d">Python · Неон 3D</option>
+          <option value="go_3d">Go · Гофер 3D</option>
+          <option value="cpp_3d">C++ · Кибер 3D</option>
+        </select>
+        <button id="btnDownload" type="button">Скачать PNG</button>
+      </div>
+    </div>
+
+    <div class="card preview-box">
+      <canvas id="posterCanvas"></canvas>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+  <script src="./app.js?v=ny-3d-qr-lang"></script>
+</body>
+</html><!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>WeeklyGo — Пригласительные</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.4/build/qrcode.min.js"></script>
