@@ -5,11 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>WeeklyGo</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.4/build/qrcode.min.js"></script>
   <style>
     :root {
-      --bg: #0b1020;
+      --bg: #090d16;
       --card: rgba(255, 255, 255, 0.06);
-      --border: rgba(255, 255, 255, 0.12);
+      --border: rgba(255, 255, 255, 0.14);
       --txt: #f8fafc;
       --muted: #94a3b8;
       --accent: #38bdf8;
@@ -19,7 +20,7 @@
       margin: 0;
       padding: 14px;
       font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-      background: radial-gradient(circle at top, #172554 0%, var(--bg) 55%);
+      background: linear-gradient(180deg, #111827 0%, var(--bg) 100%);
       color: var(--txt);
       min-height: 100vh;
     }
@@ -30,11 +31,7 @@
       gap: 10px;
       margin-bottom: 12px;
     }
-    .brand {
-      font-size: 18px;
-      font-weight: 800;
-      letter-spacing: 0.3px;
-    }
+    .brand { font-size: 19px; font-weight: 800; }
     .stars {
       background: linear-gradient(135deg, #f59e0b, #fde047);
       color: #111827;
@@ -55,28 +52,19 @@
       border: 1px solid var(--border);
       border-radius: 18px;
       padding: 14px;
-      backdrop-filter: blur(10px);
     }
     input, textarea, select {
       width: 100%;
       padding: 11px 12px;
       border-radius: 12px;
       border: 1px solid var(--border);
-      background: rgba(2, 6, 23, 0.55);
+      background: rgba(2, 6, 23, 0.65);
       color: var(--txt);
       margin-bottom: 10px;
       font-size: 14px;
       outline: none;
     }
-    input:focus, textarea:focus, select:focus {
-      border-color: var(--accent);
-    }
-    .row {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-      align-items: center;
-    }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
     button {
       padding: 11px 14px;
       border-radius: 12px;
@@ -87,28 +75,19 @@
       cursor: pointer;
       font-size: 14px;
     }
-    button.sec {
-      background: rgba(255, 255, 255, 0.12);
-      color: var(--txt);
-    }
-    .hint {
-      color: var(--muted);
-      font-size: 13px;
-      margin-top: 8px;
-    }
-    canvas {
+    button.sec { background: rgba(255, 255, 255, 0.12); color: var(--txt); }
+    .hint { color: var(--muted); font-size: 13px; margin-top: 8px; }
+    canvas#cardCanvas {
       width: 100%;
       max-width: 440px;
-      border-radius: 20px;
+      border-radius: 24px;
       display: block;
       margin-top: 12px;
-      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+      box-shadow: 0 22px 48px rgba(0, 0, 0, 0.55);
     }
     .toast {
       position: fixed;
-      left: 14px;
-      right: 14px;
-      bottom: 14px;
+      left: 14px; right: 14px; bottom: 14px;
       background: #0f172a;
       border: 1px solid var(--accent);
       color: var(--txt);
@@ -142,18 +121,18 @@
       <button onclick="applyEvent()">Применить к афише</button>
       <button class="sec" onclick="sendToChat()">Отправить в чат</button>
     </div>
-    <div id="evStatus" class="hint">Заполни карточку — она сразу перенесётся в афишу и QR.</div>
+    <div id="evStatus" class="hint">Заполни карточку — она перенесётся в афишу и QR.</div>
   </div>
 
   <div id="tab-poster" class="box" style="display:none">
     <div class="row">
       <select id="themeSelect" style="flex:1;min-width:160px;margin:0" onchange="redrawPoster()">
         <option value="newyear">🎄 Новогодний</option>
-        <option value="love">💘 Любовный / Романтика</option>
-        <option value="neon">⚡ Neon Night</option>
-        <option value="sunset">🌅 Sunset Grain</option>
-        <option value="alpine">🏔️ Alpine Mint</option>
-        <option value="paper">📄 Minimal Paper</option>
+        <option value="love">💘 Любовный</option>
+        <option value="cyber">💜 Synthwave</option>
+        <option value="emerald">🌿 Forest Club</option>
+        <option value="gold">🥂 Velvet Gold</option>
+        <option value="editorial">📰 Editorial Light</option>
       </select>
       <button onclick="downloadPoster()">Скачать PNG</button>
       <button class="sec" onclick="scanEventQr()">QR-сканер</button>
