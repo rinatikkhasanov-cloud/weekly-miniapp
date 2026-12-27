@@ -3,53 +3,54 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>WeeklyGo</title>
+  <title>WeeklyGo — Пригласительные</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.4/build/qrcode.min.js"></script>
   <style>
     :root {
-      --bg: #070b14;
-      --panel: rgba(255, 255, 255, 0.07);
+      --bg: #07111a;
+      --panel: rgba(255, 255, 255, 0.08);
       --line: rgba(255, 255, 255, 0.16);
       --text: #f8fafc;
-      --muted: #94a3b8;
-      --accent: #38bdf8;
+      --muted: #cbd5e1;
+      --gold: #fbbf24;
     }
     * { box-sizing: border-box; }
     body {
       margin: 0;
       padding: 14px;
-      font-family: Inter, system-ui, -apple-system, sans-serif;
+      font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
       background:
-        radial-gradient(circle at 15% 0%, rgba(56, 189, 248, 0.22), transparent 45%),
-        radial-gradient(circle at 85% 10%, rgba(168, 85, 247, 0.22), transparent 45%),
+        radial-gradient(circle at 15% 0%, rgba(239, 68, 68, 0.25), transparent 45%),
+        radial-gradient(circle at 85% 10%, rgba(251, 191, 36, 0.22), transparent 48%),
+        radial-gradient(circle at 50% 100%, rgba(16, 185, 129, 0.18), transparent 55%),
         var(--bg);
       color: var(--text);
       min-height: 100vh;
     }
+    .wrap {
+      max-width: 520px;
+      margin: 0 auto;
+    }
     .header {
       display: flex;
-      align-items: center;
+      align-items: baseline;
       justify-content: space-between;
-      gap: 10px;
       margin-bottom: 12px;
     }
-    .title { font-size: 21px; font-weight: 900; letter-spacing: -0.02em; }
-    select.lang {
-      width: auto;
-      margin: 0;
-      padding: 8px 10px;
-      border-radius: 12px;
-      background: rgba(15, 23, 42, 0.9);
-      border: 1px solid var(--line);
-      color: var(--text);
+    .title {
+      font-size: 22px;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+    }
+    .badge {
+      font-size: 12px;
       font-weight: 700;
-    }
-    .tabs {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      margin-bottom: 12px;
+      color: var(--gold);
+      background: rgba(251, 191, 36, 0.14);
+      border: 1px solid rgba(251, 191, 36, 0.35);
+      padding: 4px 10px;
+      border-radius: 999px;
     }
     .card {
       background: var(--panel);
@@ -57,104 +58,117 @@
       border-radius: 22px;
       padding: 14px;
       backdrop-filter: blur(14px);
+      margin-bottom: 14px;
+    }
+    label {
+      display: block;
+      font-size: 12px;
+      color: var(--muted);
+      margin: 0 0 5px 2px;
     }
     input, textarea, select {
       width: 100%;
       padding: 12px 13px;
       border-radius: 14px;
       border: 1px solid var(--line);
-      background: rgba(2, 6, 23, 0.72);
+      background: rgba(4, 12, 20, 0.72);
       color: var(--text);
-      margin-bottom: 10px;
+      margin-bottom: 11px;
       font-size: 14px;
       outline: none;
     }
-    .actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    input:focus, textarea:focus, select:focus {
+      border-color: var(--gold);
+    }
+    .row {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+    .row select { margin-bottom: 0; flex: 1; }
     button {
-      padding: 11px 14px;
+      padding: 12px 16px;
       border-radius: 14px;
       border: 0;
-      background: linear-gradient(135deg, #38bdf8, #818cf8);
-      color: #06101e;
+      background: linear-gradient(135deg, #fde047, #f59e0b);
+      color: #111827;
       font-weight: 800;
-      cursor: pointer;
       font-size: 14px;
+      cursor: pointer;
+      white-space: nowrap;
+      box-shadow: 0 10px 24px rgba(245, 158, 11, 0.28);
     }
-    button.ghost { background: rgba(255, 255, 255, 0.12); color: var(--text); }
-    .note { color: var(--muted); font-size: 13px; margin-top: 8px; }
-    .stage {
+    button:active { transform: translateY(1px); }
+    .preview-box {
       perspective: 1200px;
-      margin-top: 12px;
     }
     canvas#posterCanvas {
       width: 100%;
-      max-width: 440px;
       border-radius: 28px;
       display: block;
-      transform: rotateX(4deg) rotateY(-4deg);
+      transform: rotateX(3deg) rotateY(-2.5deg);
       transition: transform 0.25s ease;
       box-shadow: 0 28px 70px rgba(0, 0, 0, 0.65);
     }
-    .stage:hover canvas#posterCanvas { transform: rotateX(0deg) rotateY(0deg); }
+    .preview-box:hover canvas#posterCanvas {
+      transform: rotateX(0deg) rotateY(0deg);
+    }
     .toast {
       position: fixed;
-      left: 14px; right: 14px; bottom: 14px;
-      background: #0f172a;
-      border: 1px solid var(--accent);
+      left: 16px;
+      right: 16px;
+      bottom: 16px;
+      max-width: 480px;
+      margin: 0 auto;
+      background: rgba(10, 20, 30, 0.96);
+      border: 1px solid var(--gold);
+      color: var(--text);
       padding: 12px 14px;
       border-radius: 14px;
-      display: none;
       text-align: center;
       font-weight: 700;
-      z-index: 50;
+      display: none;
+      z-index: 99;
     }
   </style>
 </head>
 <body>
-  <div class="header">
-    <div class="title">WeeklyGo</div>
-    <select id="langSelect" class="lang" onchange="setLang(this.value)">
-      <option value="ru">RU</option>
-      <option value="en">EN</option>
-      <option value="de">DE</option>
-    </select>
-  </div>
-
-  <div class="tabs">
-    <button id="tabBtnEvent" onclick="showTab('event')">Событие</button>
-    <button id="tabBtnPoster" class="ghost" onclick="showTab('poster')">Афиша</button>
-  </div>
-
-  <div id="viewEvent" class="card">
-    <input id="evTitle" placeholder="Название встречи" />
-    <input id="evTime" placeholder="Когда (например: 31 декабря, 22:00)" />
-    <input id="evLocation" placeholder="Где (необязательно)" />
-    <textarea id="evChecklist" rows="2" placeholder="Что взять? Через запятую"></textarea>
-    <div class="actions">
-      <button id="btnApply" onclick="applyEvent()">Применить к афише</button>
-      <button id="btnShare" class="ghost" onclick="sendToChat()">Отправить в чат</button>
+  <div class="wrap">
+    <div class="header">
+      <div class="title">WeeklyGo</div>
+      <div class="badge">Новый год · 3D</div>
     </div>
-    <div id="evStatus" class="note">Заполни карточку — она перенесётся в 3D-афишу и QR.</div>
-  </div>
 
-  <div id="viewPoster" class="card" style="display:none">
-    <div class="actions">
-      <select id="posterTheme" style="flex:1;min-width:170px;margin:0" onchange="renderPoster()">
-        <option value="neon3d">3D Neon Cube</option>
-        <option value="holo">Holo Prism</option>
-        <option value="obsidian">Obsidian Gold</option>
-        <option value="aurora">Aurora Glass</option>
-      </select>
-      <button id="btnDownload" onclick="downloadPoster()">Скачать PNG</button>
-      <button id="btnScan" class="ghost" onclick="scanQr()">QR-сканер</button>
+    <div class="card">
+      <label for="evTitle">Название встречи</label>
+      <input id="evTitle" placeholder="Например: Новогодняя ночь у друзей" />
+
+      <label for="evTime">Когда</label>
+      <input id="evTime" placeholder="Например: 31 декабря, 22:30" />
+
+      <label for="evLocation">Где</label>
+      <input id="evLocation" placeholder="Например: Лофт на Садовой (необязательно)" />
+
+      <label for="evChecklist">Что взять</label>
+      <textarea id="evChecklist" rows="2" placeholder="Например: Мандарины, плед, настолки"></textarea>
+
+      <div class="row">
+        <select id="posterTheme" aria-label="Стиль пригласительного">
+          <option value="ny_emerald">Изумрудный 3D</option>
+          <option value="ny_crimson">Рубиновый бархат 3D</option>
+          <option value="ny_midnight">Полночный салют 3D</option>
+          <option value="ny_frost">Морозное стекло 3D</option>
+        </select>
+        <button id="btnDownload" type="button">Скачать PNG</button>
+      </div>
     </div>
-    <div id="qrHint" class="note"></div>
-    <div class="stage">
+
+    <div class="card preview-box">
       <canvas id="posterCanvas"></canvas>
     </div>
   </div>
 
   <div id="toast" class="toast"></div>
-  <script src="./app.js?v=20261227-3d"></script>
+  <script src="./app.js?v=ny-3d-ru"></script>
 </body>
 </html>
