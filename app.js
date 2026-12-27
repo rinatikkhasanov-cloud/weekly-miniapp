@@ -4,260 +4,211 @@ tg.expand();
 
 const BOT_USERNAME = "weeklygobot";
 
-let currentEvent = {
-  share_code: "preview",
+const startParam = tg.initDataUnsafe?.start_param || "";
+const initialCode = startParam.replace(/^ev[_:]/i, "") || "";
+
+let eventData = {
+  code: initialCode,
   title: "Встреча с друзьями",
-  event_time: "Пятница, 20:00",
-  location: "",
-  checklist: [],
+  when: "Пятница, 20:00",
+  where: "",
+  items: [],
 };
 
-function toast(msg) {
+function notify(text) {
   const el = document.getElementById("toast");
-  el.textContent = msg;
+  el.textContent = text;
   el.style.display = "block";
-  clearTimeout(window.__t);
-  window.__t = setTimeout(() => { el.style.display = "none"; }, 2600);
-  if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred("success");
+  clearTimeout(window.__toastTimer);
+  window.__toastTimer = setTimeout(() => { el.style.display = "none"; }, 2400);
 }
 
-function normalizeCode(raw) {
-  const clean = String(raw || "").trim().replace(/^ev[_:]/i, "");
-  return clean || "preview";
-}
-
-function switchTab(name) {
-  const isEvent = name === "event";
-  document.getElementById("tab-event").style.display = isEvent ? "block" : "none";
-  document.getElementById("tab-poster").style.display = isEvent ? "none" : "block";
-  document.getElementById("btn-event").className = isEvent ? "" : "sec";
-  document.getElementById("btn-poster").className = isEvent ? "sec" : "";
-  if (!isEvent) redrawPoster();
+function showTab(tab) {
+  const isEvent = tab === "event";
+  document.getElementById("viewEvent").style.display = isEvent ? "block" : "none";
+  document.getElementById("viewPoster").style.display = isEvent ? "none" : "block";
+  document.getElementById("tabBtnEvent").className = isEvent ? "" : "ghost";
+  document.getElementById("tabBtnPoster").className = isEvent ? "ghost" : "";
+  if (!isEvent) renderPoster();
 }
 
 function applyEvent() {
-  const share_code = normalizeCode(document.getElementById("evCode").value);
-  const title = document.getElementById("evTitle").value.trim() || "Встреча с друзьями";
-  const event_time = document.getElementById("evTime").value.trim() || "Скоро";
-  const location = document.getElementById("evLocation").value.trim();
-  const checklist = document.getElementById("evChecklist").value
-    .split(",").map((x) => x.trim()).filter(Boolean);
+  eventData.title = document.getElementById("evTitle").value.trim() || "Встреча с друзьями";
+  eventData.when = document.getElementById("evTime").value.trim() || "Скоро";
+  eventData.where = document.getElementById("evLocation").value.trim();
+  eventData.items = document.getElementById("evChecklist").value
+    .split(",")
+    .map((s) => s.trim())
+    .filter(Boolean);
 
-  currentEvent = { share_code, title, event_time, location, checklist };
-  document.getElementById("evStatus").textContent = `Применено: ${title}`;
-  redrawPoster();
-  toast("Афиша обновлена");
+  document.getElementById("evStatus").textContent = `Готово: ${eventData.title}`;
+  renderPoster();
+  notify("Афиша обновлена");
 }
 
-function getDeepLink() {
-  return `https://t.me/${BOT_USERNAME}?startapp=ev_${currentEvent.share_code}`;
+function buildShareUrl() {
+  const suffix = eventData.code ? `?startapp=ev_${encodeURIComponent(eventData.code)}` : "";
+  const link = `https://t.me/${BOT_USERNAME}${suffix}`;
+  const lines = [
+    eventData.title,
+    `Когда: ${eventData.when}`,
+    eventData.where ? `Где: ${eventData.where}` : "",
+    eventData.items.length ? `Взять: ${eventData.items.join(", ")}` : "",
+  ].filter(Boolean).join("\n");
+  return `https://t.me/share/url?url=${encodeURIComponent(link)}&text=${encodeURIComponent(lines)}`;
 }
 
 function sendToChat() {
-  const link = getDeepLink();
-  const text = [
-    currentEvent.title,
-    `Когда: ${currentEvent.event_time}`,
-    currentEvent.location ? `Где: ${currentEvent.location}` : "",
-    currentEvent.checklist.length ? `Взять: ${currentEvent.checklist.join(", ")}` : "",
-  ].filter(Boolean).join("\n");
-
-  const shareUrl = `https://t.me/share/url?url=${encodeURIComponent(link)}&text=${encodeURIComponent(text)}`;
+  const url = buildShareUrl();
   if (tg.openTelegramLink) {
-    tg.openTelegramLink(shareUrl);
+    tg.openTelegramLink(url);
   } else {
-    window.open(shareUrl, "_blank");
+    window.open(url, "_blank");
   }
 }
 
-function wrapLines(ctx, text, maxWidth) {
-  const words = String(text || "").split(/\s+/);
-  const lines = [];
-  let line = "";
+function wrap(ctx, text, maxWidth) {
+  const words = String(text || "").split(/\s+/).filter(Boolean);
+  const out = [];
+  let cur = "";
   for (const w of words) {
-    const test = line ? `${line} ${w}` : w;
-    if (ctx.measureText(test).width > maxWidth && line) {
-      lines.push(line);
-      line = w;
+    const test = cur ? `${cur} ${w}` : w;
+    if (ctx.measureText(test).width > maxWidth && cur) {
+      out.push(cur);
+      cur = w;
     } else {
-      line = test;
+      cur = test;
     }
   }
-  if (line) lines.push(line);
-  return lines;
+  if (cur) out.push(cur);
+  return out;
 }
 
-function roundRect(ctx, x, y, w, h, r) {
-  ctx.beginPath();
-  ctx.roundRect(x, y, w, h, r);
-}
-
-async function buildQrCanvas(payload, size) {
-  const qrCanvas = document.createElement("canvas");
+async function makeQr(value, size) {
+  const c = document.createElement("canvas");
   if (window.QRCode && typeof window.QRCode.toCanvas === "function") {
-    await window.QRCode.toCanvas(qrCanvas, payload, {
+    await window.QRCode.toCanvas(c, value, {
       width: size,
       margin: 2,
-      color: { dark: "#090d16", light: "#ffffff" },
-      errorCorrectionLevel: "M",
+      color: { dark: "#0b0f19", light: "#ffffff" },
     });
-    return qrCanvas;
+    return c;
   }
-  // Резервный источник, если CDN недоступен
   const img = new Image();
   img.crossOrigin = "anonymous";
-  img.src = `https://api.qrserver.com/v1/create-qr-code/?size=${size}x${size}&data=${encodeURIComponent(payload)}`;
-  await new Promise((res, rej) => {
-    img.onload = res;
-    img.onerror = rej;
-  });
-  qrCanvas.width = size;
-  qrCanvas.height = size;
-  qrCanvas.getContext("2d").drawImage(img, 0, 0, size, size);
-  return qrCanvas;
+  img.src = `https://api.qrserver.com/v1/create-qr-code/?size=${size}x${size}&data=${encodeURIComponent(value)}`;
+  await new Promise((res, rej) => { img.onload = res; img.onerror = rej; });
+  c.width = size;
+  c.height = size;
+  c.getContext("2d").drawImage(img, 0, 0, size, size);
+  return c;
 }
 
-function drawThemeBackground(ctx, theme, w, h) {
-  const themes = {
-    newyear:   { g1: "#0f2e24", g2: "#06130f", accent: "#fbbf24", fg: "#f8fafc", sub: "#a7f3d0", tag: "NEW YEAR" },
-    love:      { g1: "#4c0519", g2: "#1f0510", accent: "#fda4af", fg: "#fff1f2", sub: "#fecdd3", tag: "ROMANTIC" },
-    cyber:     { g1: "#2e1065", g2: "#090d16", accent: "#38bdf8", fg: "#f8fafc", sub: "#c4b5fd", tag: "SYNTHWAVE" },
-    emerald:   { g1: "#064e3b", g2: "#022c22", accent: "#6ee7b7", fg: "#ecfdf5", sub: "#a7f3d0", tag: "FOREST" },
-    gold:      { g1: "#292524", g2: "#0c0a09", accent: "#f59e0b", fg: "#fafaf9", sub: "#e7e5e4", tag: "VELVET GOLD" },
-    editorial: { g1: "#fafaf9", g2: "#e7e5e4", accent: "#111827", fg: "#111827", sub: "#4b5563", tag: "EDITORIAL" },
-  };
-  const t = themes[theme] || themes.cyber;
+const PALETTES = {
+  midnight: { bg1: "#1e293b", bg2: "#090d16", accent: "#60a5fa", fg: "#f8fafc", sub: "#cbd5e1", box: "rgba(15,23,42,0.72)" },
+  rose:     { bg1: "#4c0519", bg2: "#17070d", accent: "#fb7185", fg: "#fff1f2", sub: "#fecdd3", box: "rgba(23,7,13,0.72)" },
+  pine:     { bg1: "#064e3b", bg2: "#051814", accent: "#34d399", fg: "#ecfdf5", sub: "#a7f3d0", box: "rgba(5,24,20,0.72)" },
+  sand:     { bg1: "#f5f5f4", bg2: "#e7e5e4", accent: "#1c1917", fg: "#1c1917", sub: "#57534e", box: "rgba(255,255,255,0.78)" },
+};
 
-  const grad = ctx.createLinearGradient(0, 0, w, h);
-  grad.addColorStop(0, t.g1);
-  grad.addColorStop(1, t.g2);
-  ctx.fillStyle = grad;
-  ctx.fillRect(0, 0, w, h);
-
-  // Декоративные световые пятна / рамка
-  ctx.save();
-  ctx.globalAlpha = 0.22;
-  ctx.fillStyle = t.accent;
-  ctx.beginPath();
-  ctx.arc(w - 110, 180, 240, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.restore();
-
-  ctx.strokeStyle = t.accent;
-  ctx.globalAlpha = 0.35;
-  ctx.lineWidth = 3;
-  roundRect(ctx, 36, 36, w - 72, h - 72, 44);
-  ctx.stroke();
-  ctx.globalAlpha = 1;
-
-  return t;
-}
-
-async function redrawPoster() {
-  const theme = document.getElementById("themeSelect").value;
-  const canvas = document.getElementById("cardCanvas");
+async function renderPoster() {
+  const theme = document.getElementById("posterTheme").value;
+  const p = PALETTES[theme] || PALETTES.midnight;
+  const canvas = document.getElementById("posterCanvas");
   const ctx = canvas.getContext("2d");
   canvas.width = 1080;
   canvas.height = 1350;
 
-  const t = drawThemeBackground(ctx, theme, canvas.width, canvas.height);
+  const grad = ctx.createLinearGradient(0, 0, 1080, 1350);
+  grad.addColorStop(0, p.bg1);
+  grad.addColorStop(1, p.bg2);
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, 1080, 1350);
 
-  // Бейдж стиля
-  ctx.fillStyle = t.accent;
-  ctx.font = "800 28px system-ui, sans-serif";
-  ctx.fillText(`WEEKLYGO · ${t.tag}`, 84, 128);
+  ctx.fillStyle = p.accent;
+  ctx.font = "800 30px Inter, system-ui, sans-serif";
+  ctx.fillText("WEEKLYGO", 84, 124);
 
-  // Заголовок
-  ctx.fillStyle = t.fg;
-  ctx.font = "800 72px system-ui, sans-serif";
+  ctx.fillStyle = p.fg;
+  ctx.font = "800 74px Inter, system-ui, sans-serif";
   let y = 250;
-  for (const line of wrapLines(ctx, currentEvent.title, 910)) {
+  for (const line of wrap(ctx, eventData.title, 910)) {
     ctx.fillText(line, 84, y);
-    y += 86;
+    y += 88;
   }
 
-  // Детали
-  ctx.fillStyle = t.sub;
-  ctx.font = "600 40px system-ui, sans-serif";
-  ctx.fillText(`Когда: ${currentEvent.event_time}`, 84, y + 36);
-  if (currentEvent.location) {
-    ctx.fillText(`Где: ${currentEvent.location}`, 84, y + 98);
-  }
-  if (currentEvent.checklist.length) {
-    ctx.font = "500 34px system-ui, sans-serif";
-    let cy = y + (currentEvent.location ? 176 : 118);
-    for (const line of wrapLines(ctx, `Взять: ${currentEvent.checklist.join(", ")}`, 910)) {
-      ctx.fillText(line, 84, cy);
-      cy += 46;
+  ctx.fillStyle = p.sub;
+  ctx.font = "600 40px Inter, system-ui, sans-serif";
+  ctx.fillText(`Когда: ${eventData.when}`, 84, y + 36);
+  if (eventData.where) ctx.fillText(`Где: ${eventData.where}`, 84, y + 98);
+  if (eventData.items.length) {
+    ctx.font = "500 34px Inter, system-ui, sans-serif";
+    let iy = y + (eventData.where ? 176 : 118);
+    for (const line of wrap(ctx, `Взять: ${eventData.items.join(", ")}`, 910)) {
+      ctx.fillText(line, 84, iy);
+      iy += 46;
     }
   }
 
-  // Нижний блок с реальным QR
-  ctx.fillStyle = theme === "editorial" ? "rgba(17,24,39,0.06)" : "rgba(0,0,0,0.35)";
-  roundRect(ctx, 76, 975, 928, 290, 32);
+  ctx.fillStyle = p.box;
+  ctx.beginPath();
+  ctx.roundRect(76, 985, 928, 280, 32);
   ctx.fill();
 
+  const qrTarget = eventData.code
+    ? `https://t.me/${BOT_USERNAME}?startapp=ev_${eventData.code}`
+    : `https://t.me/${BOT_USERNAME}`;
+
   try {
-    const qrCanvas = await buildQrCanvas(getDeepLink(), 224);
-    ctx.drawImage(qrCanvas, 108, 1008, 224, 224);
-    document.getElementById("qrStatus").textContent = "";
+    const qr = await makeQr(qrTarget, 216);
+    ctx.drawImage(qr, 112, 1017, 216, 216);
+    document.getElementById("qrHint").textContent = "";
   } catch {
-    document.getElementById("qrStatus").textContent = "QR не загрузился — проверь интернет.";
+    document.getElementById("qrHint").textContent = "QR не сформирован — проверь сеть.";
   }
 
-  ctx.fillStyle = t.fg;
-  ctx.font = "800 38px system-ui, sans-serif";
-  ctx.fillText("Открыть в WeeklyGo", 368, 1090);
-  ctx.fillStyle = t.sub;
-  ctx.font = "500 28px system-ui, sans-serif";
-  ctx.fillText("Наведи камеру или открой в боте", 368, 1145);
+  ctx.fillStyle = p.fg;
+  ctx.font = "800 38px Inter, system-ui, sans-serif";
+  ctx.fillText("Открыть в WeeklyGo", 364, 1102);
+  ctx.fillStyle = p.sub;
+  ctx.font = "500 28px Inter, system-ui, sans-serif";
+  ctx.fillText("Наведи камеру для перехода", 364, 1156);
 }
 
-async function downloadPoster() {
-  await redrawPoster();
-  const canvas = document.getElementById("cardCanvas");
-  canvas.toBlob(async (blob) => {
-    if (!blob) return toast("Не удалось собрать PNG");
-    const file = new File([blob], `weeklygo-${currentEvent.share_code}.png`, { type: "image/png" });
-    if (navigator.canShare && navigator.canShare({ files: [file] })) {
-      try {
-        await navigator.share({ files: [file], title: currentEvent.title });
-        return toast("Открыто меню сохранения");
-      } catch {}
-    }
+function downloadPoster() {
+  const canvas = document.getElementById("posterCanvas");
+  canvas.toBlob((blob) => {
+    if (!blob) return notify("Ошибка экспорта PNG");
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = file.name;
+    a.download = "weeklygo-poster.png";
     document.body.appendChild(a);
     a.click();
     a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 4000);
-    toast("PNG сохранён");
+    setTimeout(() => URL.revokeObjectURL(url), 3000);
+    notify("PNG сохранён");
   }, "image/png");
 }
 
-function scanEventQr() {
+function scanQr() {
   if (!tg.showScanQrPopup) {
-    document.getElementById("qrStatus").textContent = "Сканер доступен в мобильном Telegram.";
+    document.getElementById("qrHint").textContent = "Сканер работает в мобильном Telegram.";
     return;
   }
   tg.showScanQrPopup({ text: "Наведи на QR-код WeeklyGo" }, (raw) => {
     const match = String(raw || "").match(/ev[_:]([a-z0-9]+)/i);
-    const code = match ? match[1] : normalizeCode(raw);
+    if (match) {
+      eventData.code = match[1];
+      document.getElementById("evStatus").textContent = `Загружен код из QR: ${match[1]}`;
+      notify("QR распознан");
+    } else {
+      notify("В QR нет кода события");
+    }
     tg.closeScanQrPopup();
-    document.getElementById("evCode").value = code;
-    currentEvent.share_code = code;
-    redrawPoster();
-    toast("Событие загружено");
+    renderPoster();
     return true;
   });
 }
 
-function openStars() {
-  if (tg.openTelegramLink) {
-    tg.openTelegramLink(`https://t.me/${BOT_USERNAME}?start=stars`);
-  }
-}
-
-redrawPoster();
+renderPoster();
