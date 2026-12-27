@@ -9,63 +9,115 @@ const BOT_LINK = "https://t.me/weeklygobot";
 const THEMES = {
   ny_emerald: {
     tag: "НОВОГОДНЕЕ ПРИГЛАШЕНИЕ",
+    codeTag: "// new_year_2027",
     bgTop: "#134e3a",
     bgMid: "#09261d",
     bgBot: "#040d0a",
-    glowA: "rgba(251, 191, 36, 0.42)",
-    glowB: "rgba(244, 63, 94, 0.26)",
-    frame: "rgba(253, 224, 71, 0.65)",
+    glowA: "rgba(251, 191, 36, 0.45)",
+    glowB: "rgba(244, 63, 94, 0.28)",
+    frame: "rgba(253, 224, 71, 0.72)",
     accent: "#fde047",
     title: "#fffbeb",
-    body: "#e2e8f0",
+    body: "#f1f5f9",
     muted: "#cbd5e1",
-    panel: "rgba(4, 15, 11, 0.68)",
+    panel: "rgba(5, 18, 14, 0.66)",
     bulbColors: ["#fb7185", "#fde047", "#34d399", "#38bdf8", "#f97316"],
   },
   ny_crimson: {
     tag: "ЗИМНИЙ ВЕЧЕР",
-    bgTop: "#6b1128",
-    bgMid: "#2c0814",
+    codeTag: "/* winter_velvet */",
+    bgTop: "#7f1d1d",
+    bgMid: "#3b0712",
     bgBot: "#0d0408",
-    glowA: "rgba(253, 224, 71, 0.36)",
-    glowB: "rgba(251, 113, 133, 0.35)",
-    frame: "rgba(254, 240, 138, 0.62)",
+    glowA: "rgba(253, 224, 71, 0.40)",
+    glowB: "rgba(251, 113, 133, 0.38)",
+    frame: "rgba(254, 240, 138, 0.68)",
     accent: "#fef08a",
     title: "#fff1f2",
     body: "#ffe4e6",
     muted: "#fecdd3",
-    panel: "rgba(20, 5, 11, 0.70)",
+    panel: "rgba(24, 5, 12, 0.68)",
     bulbColors: ["#fde047", "#ffffff", "#f59e0b", "#fda4af", "#34d399"],
   },
   ny_midnight: {
     tag: "ПОД БОЙ КУРАНТОВ",
-    bgTop: "#1d356b",
-    bgMid: "#0d1630",
+    codeTag: "async fn midnight()",
+    bgTop: "#1e3a8a",
+    bgMid: "#0f172a",
     bgBot: "#050814",
-    glowA: "rgba(56, 189, 248, 0.38)",
-    glowB: "rgba(250, 204, 21, 0.32)",
-    frame: "rgba(125, 211, 252, 0.62)",
+    glowA: "rgba(56, 189, 248, 0.44)",
+    glowB: "rgba(250, 204, 21, 0.35)",
+    frame: "rgba(125, 211, 252, 0.68)",
     accent: "#facc15",
     title: "#f8fafc",
     body: "#e2e8f0",
     muted: "#94a3b8",
-    panel: "rgba(7, 12, 26, 0.72)",
+    panel: "rgba(7, 13, 29, 0.70)",
     bulbColors: ["#38bdf8", "#facc15", "#c084fc", "#f472b6", "#4ade80"],
   },
-  ny_frost: {
-    tag: "МОРОЗНАЯ СКАЗКА",
-    bgTop: "#164e63",
-    bgMid: "#0b2533",
-    bgBot: "#041018",
-    glowA: "rgba(186, 230, 253, 0.38)",
-    glowB: "rgba(251, 191, 36, 0.24)",
-    frame: "rgba(224, 242, 254, 0.65)",
-    accent: "#fde68a",
+  rust_3d: {
+    tag: "RUST · НОВЫЙ ГОД",
+    codeTag: "println!(\"2027\");",
+    bgTop: "#9a3412",
+    bgMid: "#431407",
+    bgBot: "#0c0705",
+    glowA: "rgba(251, 146, 60, 0.48)",
+    glowB: "rgba(253, 224, 71, 0.25)",
+    frame: "rgba(253, 186, 116, 0.75)",
+    accent: "#fdba74",
+    title: "#fff7ed",
+    body: "#ffedd5",
+    muted: "#fed7aa",
+    panel: "rgba(20, 9, 5, 0.70)",
+    bulbColors: ["#fb923c", "#fde047", "#f87171", "#facc15", "#38bdf8"],
+  },
+  python_3d: {
+    tag: "PYTHON · НОВЫЙ ГОД",
+    codeTag: "print('Happy 2027!')",
+    bgTop: "#1d4ed8",
+    bgMid: "#1e1b4b",
+    bgBot: "#090d16",
+    glowA: "rgba(250, 204, 21, 0.42)",
+    glowB: "rgba(56, 189, 248, 0.40)",
+    frame: "rgba(253, 224, 71, 0.70)",
+    accent: "#fde047",
     title: "#ffffff",
-    body: "#e0f2fe",
-    muted: "#bae6fd",
-    panel: "rgba(5, 18, 28, 0.68)",
-    bulbColors: ["#e0f2fe", "#fde68a", "#7dd3fc", "#f9a8d4", "#6ee7b7"],
+    body: "#e0e7ff",
+    muted: "#c7d2fe",
+    panel: "rgba(10, 14, 34, 0.70)",
+    bulbColors: ["#fde047", "#38bdf8", "#818cf8", "#34d399", "#f472b6"],
+  },
+  go_3d: {
+    tag: "GO · НОВЫЙ ГОД",
+    codeTag: "fmt.Println(2027)",
+    bgTop: "#0e7490",
+    bgMid: "#083344",
+    bgBot: "#04131a",
+    glowA: "rgba(103, 232, 249, 0.44)",
+    glowB: "rgba(251, 191, 36, 0.28)",
+    frame: "rgba(103, 232, 249, 0.72)",
+    accent: "#67e8f9",
+    title: "#ecfeff",
+    body: "#cffafe",
+    muted: "#a5f3fc",
+    panel: "rgba(4, 20, 28, 0.70)",
+    bulbColors: ["#67e8f9", "#fde047", "#34d399", "#f472b6", "#60a5fa"],
+  },
+  cpp_3d: {
+    tag: "C++ · НОВЫЙ ГОД",
+    codeTag: "std::cout << 2027;",
+    bgTop: "#6d28d9",
+    bgMid: "#2e1065",
+    bgBot: "#090612",
+    glowA: "rgba(192, 132, 252, 0.46)",
+    glowB: "rgba(56, 189, 248, 0.32)",
+    frame: "rgba(216, 180, 254, 0.72)",
+    accent: "#d8b4fe",
+    title: "#faf5ff",
+    body: "#ede9fe",
+    muted: "#ddd6fe",
+    panel: "rgba(15, 7, 30, 0.72)",
+    bulbColors: ["#c084fc", "#38bdf8", "#fde047", "#fb7185", "#4ade80"],
   },
 };
 
@@ -122,36 +174,80 @@ function seededRandom(seed) {
   };
 }
 
-function draw3dOrnaments(ctx, theme, w, h) {
-  const rand = seededRandom(20261231);
+function draw3dCube(ctx, cx, cy, size, accent) {
+  const s = size * 0.52;
+  ctx.save();
+  ctx.shadowColor = "rgba(0, 0, 0, 0.55)";
+  ctx.shadowBlur = 24;
+  ctx.shadowOffsetY = 14;
 
-  // Объемные световые сферы на фоне
-  const glow1 = ctx.createRadialGradient(w * 0.82, h * 0.2, 20, w * 0.82, h * 0.2, 360);
+  // Верхняя грань
+  ctx.fillStyle = accent;
+  ctx.globalAlpha = 0.34;
+  ctx.beginPath();
+  ctx.moveTo(cx, cy - s);
+  ctx.lineTo(cx + s, cy - s * 0.38);
+  ctx.lineTo(cx, cy + s * 0.24);
+  ctx.lineTo(cx - s, cy - s * 0.38);
+  ctx.closePath();
+  ctx.fill();
+
+  // Левая грань
+  ctx.fillStyle = "#ffffff";
+  ctx.globalAlpha = 0.14;
+  ctx.beginPath();
+  ctx.moveTo(cx - s, cy - s * 0.38);
+  ctx.lineTo(cx, cy + s * 0.24);
+  ctx.lineTo(cx, cy + s * 1.18);
+  ctx.lineTo(cx - s, cy + s * 0.56);
+  ctx.closePath();
+  ctx.fill();
+
+  // Правая грань
+  ctx.fillStyle = "#000000";
+  ctx.globalAlpha = 0.28;
+  ctx.beginPath();
+  ctx.moveTo(cx + s, cy - s * 0.38);
+  ctx.lineTo(cx, cy + s * 0.24);
+  ctx.lineTo(cx, cy + s * 1.18);
+  ctx.lineTo(cx + s, cy + s * 0.56);
+  ctx.closePath();
+  ctx.fill();
+  ctx.restore();
+}
+
+function draw3dOrnaments(ctx, theme, w, h) {
+  const rand = seededRandom(20270101);
+
+  const glow1 = ctx.createRadialGradient(w * 0.84, h * 0.18, 20, w * 0.84, h * 0.18, 380);
   glow1.addColorStop(0, theme.glowA);
   glow1.addColorStop(1, "transparent");
   ctx.fillStyle = glow1;
   ctx.fillRect(0, 0, w, h);
 
-  const glow2 = ctx.createRadialGradient(w * 0.16, h * 0.78, 10, w * 0.16, h * 0.78, 340);
+  const glow2 = ctx.createRadialGradient(w * 0.15, h * 0.80, 15, w * 0.15, h * 0.80, 360);
   glow2.addColorStop(0, theme.glowB);
   glow2.addColorStop(1, "transparent");
   ctx.fillStyle = glow2;
   ctx.fillRect(0, 0, w, h);
 
-  // 3D-шары в правом верхнем углу
+  // Объёмный 3D-куб в фоне справа
+  draw3dCube(ctx, 885, 455, 165, theme.accent);
+
+  // 3D-шары
   const balls = [
-    { x: 910, y: 240, r: 78, c: "#ef4444" },
-    { x: 810, y: 175, r: 46, c: "#f59e0b" },
-    { x: 965, y: 365, r: 34, c: "#10b981" },
+    { x: 925, y: 235, r: 74, c: "#ef4444" },
+    { x: 820, y: 175, r: 44, c: "#f59e0b" },
+    { x: 975, y: 345, r: 30, c: "#10b981" },
   ];
   for (const b of balls) {
     ctx.save();
-    ctx.shadowColor = "rgba(0,0,0,0.45)";
-    ctx.shadowBlur = 26;
+    ctx.shadowColor = "rgba(0,0,0,0.48)";
+    ctx.shadowBlur = 24;
     ctx.shadowOffsetY = 14;
     const g = ctx.createRadialGradient(b.x - b.r * 0.35, b.y - b.r * 0.35, b.r * 0.1, b.x, b.y, b.r);
     g.addColorStop(0, "#ffffff");
-    g.addColorStop(0.25, b.c);
+    g.addColorStop(0.26, b.c);
     g.addColorStop(1, "#090d16");
     ctx.fillStyle = g;
     ctx.beginPath();
@@ -160,23 +256,23 @@ function draw3dOrnaments(ctx, theme, w, h) {
     ctx.restore();
   }
 
-  // Гирлянда сверху
+  // Гирлянда
   ctx.save();
-  ctx.strokeStyle = "rgba(255, 255, 255, 0.25)";
+  ctx.strokeStyle = "rgba(255, 255, 255, 0.28)";
   ctx.lineWidth = 3;
   ctx.beginPath();
-  ctx.moveTo(40, 58);
-  ctx.quadraticCurveTo(w * 0.5, 118, w - 40, 58);
+  ctx.moveTo(40, 56);
+  ctx.quadraticCurveTo(w * 0.5, 116, w - 40, 56);
   ctx.stroke();
 
   const count = 13;
   for (let i = 0; i < count; i += 1) {
     const t = i / (count - 1);
     const x = 64 + t * (w - 128);
-    const y = 4 * (1 - t) * t * 56 + 60;
+    const y = 4 * (1 - t) * t * 56 + 58;
     const color = theme.bulbColors[i % theme.bulbColors.length];
     ctx.shadowColor = color;
-    ctx.shadowBlur = 18;
+    ctx.shadowBlur = 20;
     ctx.fillStyle = color;
     ctx.beginPath();
     ctx.ellipse(x, y + 12, 11, 16, 0, 0, Math.PI * 2);
@@ -184,13 +280,13 @@ function draw3dOrnaments(ctx, theme, w, h) {
   }
   ctx.restore();
 
-  // Снежинки / искры
+  // Снежинки
   ctx.save();
-  for (let i = 0; i < 65; i += 1) {
+  for (let i = 0; i < 70; i += 1) {
     const x = rand() * w;
     const y = rand() * h;
-    const r = 1.5 + rand() * 4.5;
-    ctx.globalAlpha = 0.18 + rand() * 0.55;
+    const r = 1.6 + rand() * 4.6;
+    ctx.globalAlpha = 0.2 + rand() * 0.58;
     ctx.fillStyle = "#ffffff";
     ctx.beginPath();
     ctx.arc(x, y, r, 0, Math.PI * 2);
@@ -200,17 +296,37 @@ function draw3dOrnaments(ctx, theme, w, h) {
 }
 
 async function createQrTile(size) {
-  const canvas = document.createElement("canvas");
+  const localCanvas = document.createElement("canvas");
   if (window.QRCode && typeof window.QRCode.toCanvas === "function") {
-    await window.QRCode.toCanvas(canvas, BOT_LINK, {
-      width: size,
-      margin: 2,
-      color: { dark: "#07111a", light: "#ffffff" },
-      errorCorrectionLevel: "M",
-    });
-    return canvas;
+    try {
+      await window.QRCode.toCanvas(localCanvas, BOT_LINK, {
+        width: size,
+        margin: 2,
+        color: { dark: "#07101c", light: "#ffffff" },
+        errorCorrectionLevel: "M",
+      });
+      return localCanvas;
+    } catch {
+      // Переходим на резервный источник
+    }
   }
-  return null;
+
+  try {
+    const img = new Image();
+    img.crossOrigin = "anonymous";
+    const src = `https://api.qrserver.com/v1/create-qr-code/?size=${size}x${size}&margin=8&data=${encodeURIComponent(BOT_LINK)}`;
+    await new Promise((resolve, reject) => {
+      img.onload = resolve;
+      img.onerror = reject;
+      img.src = src;
+    });
+    localCanvas.width = size;
+    localCanvas.height = size;
+    localCanvas.getContext("2d").drawImage(img, 0, 0, size, size);
+    return localCanvas;
+  } catch {
+    return null;
+  }
 }
 
 async function renderPoster() {
@@ -224,8 +340,7 @@ async function renderPoster() {
   canvas.width = W;
   canvas.height = H;
 
-  // Базовый градиент
-  const bg = ctx.createLinearGradient(0, 0, W * 0.4, H);
+  const bg = ctx.createLinearGradient(0, 0, W * 0.45, H);
   bg.addColorStop(0, theme.bgTop);
   bg.addColorStop(0.55, theme.bgMid);
   bg.addColorStop(1, theme.bgBot);
@@ -234,16 +349,16 @@ async function renderPoster() {
 
   draw3dOrnaments(ctx, theme, W, H);
 
-  // Задняя 3D-пластина для глубины
+  // Задняя 3D-пластина
   ctx.save();
-  ctx.fillStyle = "rgba(255, 255, 255, 0.07)";
-  roundRectPath(ctx, 92, 142, W - 148, H - 184, 48);
+  ctx.fillStyle = "rgba(255, 255, 255, 0.08)";
+  roundRectPath(ctx, 94, 144, W - 150, H - 186, 48);
   ctx.fill();
   ctx.restore();
 
-  // Основная стеклянная карточка
+  // Основная карточка
   ctx.save();
-  ctx.shadowColor = "rgba(0, 0, 0, 0.55)";
+  ctx.shadowColor = "rgba(0, 0, 0, 0.58)";
   ctx.shadowBlur = 46;
   ctx.shadowOffsetY = 22;
   ctx.fillStyle = theme.panel;
@@ -254,31 +369,35 @@ async function renderPoster() {
   ctx.stroke();
   ctx.restore();
 
-  // Верхний лейбл
+  // Верхний лейбл + сниппет языка
   ctx.fillStyle = theme.accent;
   ctx.font = "800 28px Inter, system-ui, sans-serif";
   ctx.fillText(theme.tag, 108, 202);
+
+  ctx.fillStyle = theme.muted;
+  ctx.font = "600 24px ui-monospace, SFMono-Regular, Menlo, monospace";
+  ctx.fillText(theme.codeTag, 108, 240);
 
   // Заголовок
   ctx.fillStyle = theme.title;
   ctx.font = "900 72px Inter, system-ui, sans-serif";
   const titleLines = wrapText(ctx, state.title, W - 216).slice(0, 3);
-  let y = 315;
+  let y = 340;
   for (const line of titleLines) {
     ctx.fillText(line, 108, y);
     y += 84;
   }
 
-  // Золотой разделитель
-  const lineGrad = ctx.createLinearGradient(108, y, 520, y);
+  // Разделитель
+  const lineGrad = ctx.createLinearGradient(108, y, 560, y);
   lineGrad.addColorStop(0, theme.accent);
   lineGrad.addColorStop(1, "transparent");
   ctx.fillStyle = lineGrad;
-  roundRectPath(ctx, 108, y + 6, 420, 5, 3);
+  roundRectPath(ctx, 108, y + 6, 450, 5, 3);
   ctx.fill();
-  y += 62;
+  y += 64;
 
-  // Дата и место
+  // Время и место
   ctx.fillStyle = theme.body;
   ctx.font = "700 40px Inter, system-ui, sans-serif";
   ctx.fillText(`Когда: ${state.when}`, 108, y);
@@ -310,9 +429,9 @@ async function renderPoster() {
     }
   }
 
-  // Нижний блок с QR
+  // Нижний QR-блок
   const qrBoxY = H - 332;
-  ctx.fillStyle = "rgba(255, 255, 255, 0.08)";
+  ctx.fillStyle = "rgba(255, 255, 255, 0.09)";
   roundRectPath(ctx, 104, qrBoxY, W - 208, 224, 30);
   ctx.fill();
 
@@ -332,8 +451,8 @@ async function renderPoster() {
   ctx.fillText("С Новым годом!", textX, qrBoxY + 86);
   ctx.fillStyle = theme.muted;
   ctx.font = "500 28px Inter, system-ui, sans-serif";
-  ctx.fillText("WeeklyGo · сохрани открытку", textX, qrBoxY + 136);
-  ctx.fillText("и отправь друзьям", textX, qrBoxY + 174);
+  ctx.fillText("WeeklyGo · отсканируй QR", textX, qrBoxY + 136);
+  ctx.fillText("и сохрани приглашение", textX, qrBoxY + 174);
 }
 
 function syncFromInputs() {
@@ -359,7 +478,7 @@ async function downloadPoster() {
       showToast("Не удалось собрать PNG");
       return;
     }
-    const filename = "weeklygo-new-year.png";
+    const filename = `weeklygo-${state.theme}.png`;
     const file = new File([blob], filename, { type: "image/png" });
 
     if (navigator.canShare && navigator.canShare({ files: [file] })) {
@@ -368,7 +487,7 @@ async function downloadPoster() {
         showToast("Открыто меню сохранения");
         return;
       } catch {
-        // Если пользователь закрыл шаринг — падаем на скачивание
+        // Fallback на скачивание
       }
     }
 
