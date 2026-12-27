@@ -8,140 +8,126 @@
   <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.4/build/qrcode.min.js"></script>
   <style>
     :root {
-      --bg: #090d16;
-      --card: rgba(255, 255, 255, 0.06);
-      --border: rgba(255, 255, 255, 0.14);
-      --txt: #f8fafc;
+      --bg: #0b0f19;
+      --panel: rgba(255, 255, 255, 0.06);
+      --line: rgba(255, 255, 255, 0.14);
+      --text: #f8fafc;
       --muted: #94a3b8;
-      --accent: #38bdf8;
+      --accent: #60a5fa;
     }
     * { box-sizing: border-box; }
     body {
       margin: 0;
       padding: 14px;
-      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-      background: linear-gradient(180deg, #111827 0%, var(--bg) 100%);
-      color: var(--txt);
+      font-family: Inter, system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at top, #172554 0%, var(--bg) 58%);
+      color: var(--text);
       min-height: 100vh;
     }
-    .top {
+    .header {
       display: flex;
-      justify-content: space-between;
       align-items: center;
-      gap: 10px;
+      justify-content: space-between;
       margin-bottom: 12px;
     }
-    .brand { font-size: 19px; font-weight: 800; }
-    .stars {
-      background: linear-gradient(135deg, #f59e0b, #fde047);
-      color: #111827;
-      font-weight: 800;
-      border: 0;
-      border-radius: 12px;
-      padding: 9px 13px;
-      cursor: pointer;
-    }
+    .title { font-size: 20px; font-weight: 800; letter-spacing: -0.02em; }
     .tabs {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 8px;
       margin-bottom: 12px;
     }
-    .box {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 18px;
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 20px;
       padding: 14px;
+      backdrop-filter: blur(12px);
     }
     input, textarea, select {
       width: 100%;
-      padding: 11px 12px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      background: rgba(2, 6, 23, 0.65);
-      color: var(--txt);
+      padding: 12px 13px;
+      border-radius: 13px;
+      border: 1px solid var(--line);
+      background: rgba(2, 6, 23, 0.72);
+      color: var(--text);
       margin-bottom: 10px;
       font-size: 14px;
       outline: none;
     }
-    .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .actions { display: flex; gap: 8px; flex-wrap: wrap; }
     button {
       padding: 11px 14px;
-      border-radius: 12px;
+      border-radius: 13px;
       border: 0;
       background: var(--accent);
-      color: #04101d;
+      color: #07111f;
       font-weight: 700;
       cursor: pointer;
       font-size: 14px;
     }
-    button.sec { background: rgba(255, 255, 255, 0.12); color: var(--txt); }
-    .hint { color: var(--muted); font-size: 13px; margin-top: 8px; }
-    canvas#cardCanvas {
+    button.ghost { background: rgba(255, 255, 255, 0.12); color: var(--text); }
+    .note { color: var(--muted); font-size: 13px; margin-top: 8px; }
+    canvas#posterCanvas {
       width: 100%;
       max-width: 440px;
-      border-radius: 24px;
+      border-radius: 26px;
       display: block;
       margin-top: 12px;
-      box-shadow: 0 22px 48px rgba(0, 0, 0, 0.55);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
     }
     .toast {
       position: fixed;
       left: 14px; right: 14px; bottom: 14px;
       background: #0f172a;
       border: 1px solid var(--accent);
-      color: var(--txt);
       padding: 12px 14px;
       border-radius: 14px;
       display: none;
-      z-index: 99;
-      font-weight: 600;
       text-align: center;
+      font-weight: 600;
+      z-index: 50;
     }
   </style>
 </head>
 <body>
-  <div class="top">
-    <div class="brand">WeeklyGo</div>
-    <button class="stars" onclick="openStars()">⭐ Поддержать</button>
+  <div class="header">
+    <div class="title">WeeklyGo</div>
   </div>
 
   <div class="tabs">
-    <button id="btn-event" onclick="switchTab('event')">Событие</button>
-    <button id="btn-poster" class="sec" onclick="switchTab('poster')">Афиша</button>
+    <button id="tabBtnEvent" onclick="showTab('event')">Событие</button>
+    <button id="tabBtnPoster" class="ghost" onclick="showTab('poster')">Афиша</button>
   </div>
 
-  <div id="tab-event" class="box">
-    <input id="evCode" placeholder="Код события (например: d18ff3)" />
+  <div id="viewEvent" class="card">
     <input id="evTitle" placeholder="Название встречи" />
     <input id="evTime" placeholder="Когда (например: 31 декабря, 22:00)" />
     <input id="evLocation" placeholder="Где (необязательно)" />
     <textarea id="evChecklist" rows="2" placeholder="Что взять? Через запятую"></textarea>
-    <div class="row">
+    <div class="actions">
       <button onclick="applyEvent()">Применить к афише</button>
-      <button class="sec" onclick="sendToChat()">Отправить в чат</button>
+      <button class="ghost" onclick="sendToChat()">Отправить в чат</button>
     </div>
-    <div id="evStatus" class="hint">Заполни карточку — она перенесётся в афишу и QR.</div>
+    <div id="evStatus" class="note">Заполни карточку — она перенесётся в афишу и QR.</div>
   </div>
 
-  <div id="tab-poster" class="box" style="display:none">
-    <div class="row">
-      <select id="themeSelect" style="flex:1;min-width:160px;margin:0" onchange="redrawPoster()">
-        <option value="newyear">🎄 Новогодний</option>
-        <option value="love">💘 Любовный</option>
-        <option value="cyber">💜 Synthwave</option>
-        <option value="emerald">🌿 Forest Club</option>
-        <option value="gold">🥂 Velvet Gold</option>
-        <option value="editorial">📰 Editorial Light</option>
+  <div id="viewPoster" class="card" style="display:none">
+    <div class="actions">
+      <select id="posterTheme" style="flex:1;min-width:170px;margin:0" onchange="renderPoster()">
+        <option value="midnight">Midnight Glass</option>
+        <option value="rose">Rose Velvet</option>
+        <option value="pine">Winter Pine</option>
+        <option value="sand">Warm Editorial</option>
       </select>
       <button onclick="downloadPoster()">Скачать PNG</button>
-      <button class="sec" onclick="scanEventQr()">QR-сканер</button>
+      <button class="ghost" onclick="scanQr()">QR-сканер</button>
     </div>
-    <div id="qrStatus" class="hint"></div>
-    <canvas id="cardCanvas"></canvas>
+    <div id="qrHint" class="note"></div>
+    <canvas id="posterCanvas"></canvas>
   </div>
 
   <div id="toast" class="toast"></div>
-  <script src="./app.js"></script>
+  <script src="./app.js?v=20261227-2"></script>
 </body>
 </html>
