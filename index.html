@@ -8,19 +8,22 @@
   <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.4/build/qrcode.min.js"></script>
   <style>
     :root {
-      --bg: #0b0f19;
-      --panel: rgba(255, 255, 255, 0.06);
-      --line: rgba(255, 255, 255, 0.14);
+      --bg: #070b14;
+      --panel: rgba(255, 255, 255, 0.07);
+      --line: rgba(255, 255, 255, 0.16);
       --text: #f8fafc;
       --muted: #94a3b8;
-      --accent: #60a5fa;
+      --accent: #38bdf8;
     }
     * { box-sizing: border-box; }
     body {
       margin: 0;
       padding: 14px;
       font-family: Inter, system-ui, -apple-system, sans-serif;
-      background: radial-gradient(circle at top, #172554 0%, var(--bg) 58%);
+      background:
+        radial-gradient(circle at 15% 0%, rgba(56, 189, 248, 0.22), transparent 45%),
+        radial-gradient(circle at 85% 10%, rgba(168, 85, 247, 0.22), transparent 45%),
+        var(--bg);
       color: var(--text);
       min-height: 100vh;
     }
@@ -28,9 +31,20 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 10px;
       margin-bottom: 12px;
     }
-    .title { font-size: 20px; font-weight: 800; letter-spacing: -0.02em; }
+    .title { font-size: 21px; font-weight: 900; letter-spacing: -0.02em; }
+    select.lang {
+      width: auto;
+      margin: 0;
+      padding: 8px 10px;
+      border-radius: 12px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid var(--line);
+      color: var(--text);
+      font-weight: 700;
+    }
     .tabs {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -40,14 +54,14 @@
     .card {
       background: var(--panel);
       border: 1px solid var(--line);
-      border-radius: 20px;
+      border-radius: 22px;
       padding: 14px;
-      backdrop-filter: blur(12px);
+      backdrop-filter: blur(14px);
     }
     input, textarea, select {
       width: 100%;
       padding: 12px 13px;
-      border-radius: 13px;
+      border-radius: 14px;
       border: 1px solid var(--line);
       background: rgba(2, 6, 23, 0.72);
       color: var(--text);
@@ -58,24 +72,30 @@
     .actions { display: flex; gap: 8px; flex-wrap: wrap; }
     button {
       padding: 11px 14px;
-      border-radius: 13px;
+      border-radius: 14px;
       border: 0;
-      background: var(--accent);
-      color: #07111f;
-      font-weight: 700;
+      background: linear-gradient(135deg, #38bdf8, #818cf8);
+      color: #06101e;
+      font-weight: 800;
       cursor: pointer;
       font-size: 14px;
     }
     button.ghost { background: rgba(255, 255, 255, 0.12); color: var(--text); }
     .note { color: var(--muted); font-size: 13px; margin-top: 8px; }
+    .stage {
+      perspective: 1200px;
+      margin-top: 12px;
+    }
     canvas#posterCanvas {
       width: 100%;
       max-width: 440px;
-      border-radius: 26px;
+      border-radius: 28px;
       display: block;
-      margin-top: 12px;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+      transform: rotateX(4deg) rotateY(-4deg);
+      transition: transform 0.25s ease;
+      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.65);
     }
+    .stage:hover canvas#posterCanvas { transform: rotateX(0deg) rotateY(0deg); }
     .toast {
       position: fixed;
       left: 14px; right: 14px; bottom: 14px;
@@ -85,7 +105,7 @@
       border-radius: 14px;
       display: none;
       text-align: center;
-      font-weight: 600;
+      font-weight: 700;
       z-index: 50;
     }
   </style>
@@ -93,6 +113,11 @@
 <body>
   <div class="header">
     <div class="title">WeeklyGo</div>
+    <select id="langSelect" class="lang" onchange="setLang(this.value)">
+      <option value="ru">RU</option>
+      <option value="en">EN</option>
+      <option value="de">DE</option>
+    </select>
   </div>
 
   <div class="tabs">
@@ -106,28 +131,30 @@
     <input id="evLocation" placeholder="Где (необязательно)" />
     <textarea id="evChecklist" rows="2" placeholder="Что взять? Через запятую"></textarea>
     <div class="actions">
-      <button onclick="applyEvent()">Применить к афише</button>
-      <button class="ghost" onclick="sendToChat()">Отправить в чат</button>
+      <button id="btnApply" onclick="applyEvent()">Применить к афише</button>
+      <button id="btnShare" class="ghost" onclick="sendToChat()">Отправить в чат</button>
     </div>
-    <div id="evStatus" class="note">Заполни карточку — она перенесётся в афишу и QR.</div>
+    <div id="evStatus" class="note">Заполни карточку — она перенесётся в 3D-афишу и QR.</div>
   </div>
 
   <div id="viewPoster" class="card" style="display:none">
     <div class="actions">
       <select id="posterTheme" style="flex:1;min-width:170px;margin:0" onchange="renderPoster()">
-        <option value="midnight">Midnight Glass</option>
-        <option value="rose">Rose Velvet</option>
-        <option value="pine">Winter Pine</option>
-        <option value="sand">Warm Editorial</option>
+        <option value="neon3d">3D Neon Cube</option>
+        <option value="holo">Holo Prism</option>
+        <option value="obsidian">Obsidian Gold</option>
+        <option value="aurora">Aurora Glass</option>
       </select>
-      <button onclick="downloadPoster()">Скачать PNG</button>
-      <button class="ghost" onclick="scanQr()">QR-сканер</button>
+      <button id="btnDownload" onclick="downloadPoster()">Скачать PNG</button>
+      <button id="btnScan" class="ghost" onclick="scanQr()">QR-сканер</button>
     </div>
     <div id="qrHint" class="note"></div>
-    <canvas id="posterCanvas"></canvas>
+    <div class="stage">
+      <canvas id="posterCanvas"></canvas>
+    </div>
   </div>
 
   <div id="toast" class="toast"></div>
-  <script src="./app.js?v=20261227-2"></script>
+  <script src="./app.js?v=20261227-3d"></script>
 </body>
 </html>
