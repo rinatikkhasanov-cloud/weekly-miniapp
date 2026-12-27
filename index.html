@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>WeeklyGo — Новогодние 3D-пригласительные</title>
+  <title>WeeklyGo — 3D-пригласительные</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.4/build/qrcode.min.js"></script>
   <style>
@@ -37,10 +37,15 @@
       font-size: 23px;
       font-weight: 900;
       letter-spacing: -0.02em;
-      background: linear-gradient(90deg, #fde047, #fb7185, #38bdf8);
-      -webkit-background-clip: text;
-      background-clip: text;
-      -webkit-text-fill-color: transparent;
+      color: #fde047;
+    }
+    @supports (-webkit-background-clip: text) or (background-clip: text) {
+      .title {
+        background: linear-gradient(90deg, #fde047, #fb7185, #38bdf8);
+        -webkit-background-clip: text;
+        background-clip: text;
+        -webkit-text-fill-color: transparent;
+      }
     }
     .badge {
       font-size: 12px;
@@ -80,6 +85,10 @@
       font-size: 14px;
       outline: none;
       transition: transform 0.15s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .field option {
+      background: #0f172a;
+      color: #f8fafc;
     }
     .field::placeholder { color: rgba(226, 232, 240, 0.58); }
     .field:focus {
@@ -133,7 +142,7 @@
   <div class="wrap">
     <div class="header">
       <div class="title">WeeklyGo</div>
-      <div class="badge">Новый год · 3D</div>
+      <div class="badge">3D-карточки</div>
     </div>
 
     <div class="card">
@@ -151,13 +160,12 @@
 
       <div class="row">
         <select id="posterTheme" class="field" aria-label="Стиль пригласительного">
-          <option value="ny_emerald">Изумрудный 3D</option>
-          <option value="ny_crimson">Рубиновый бархат 3D</option>
-          <option value="ny_midnight">Полночный салют 3D</option>
-          <option value="rust_3d">Rust · Краб 3D</option>
-          <option value="python_3d">Python · Неон 3D</option>
-          <option value="go_3d">Go · Гофер 3D</option>
-          <option value="cpp_3d">C++ · Кибер 3D</option>
+          <option value="ny_emerald">Новый год · 3D</option>
+          <option value="rust_3d">Rust · Шестерёнка 3D</option>
+          <option value="python_3d">Python · Орбиты 3D</option>
+          <option value="go_3d">Go · Блоки 3D</option>
+          <option value="cpp_3d">C++ · Пирамида 3D</option>
+          <option value="synth_3d">Synthwave · Горизонт</option>
         </select>
         <button id="btnDownload" type="button">Скачать PNG</button>
       </div>
@@ -169,6 +177,6 @@
   </div>
 
   <div id="toast" class="toast"></div>
-  <script src="./app.js?v=ny-3d-v4"></script>
+  <script src="./app.js?v=ny-3d-v5"></script>
 </body>
 </html>
