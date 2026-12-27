@@ -8,6 +8,7 @@ const BOT_LINK = "https://t.me/weeklygobot";
 
 const THEMES = {
   ny_emerald: {
+    mode: "new_year",
     tag: "НОВОГОДНЕЕ ПРИГЛАШЕНИЕ",
     codeTag: "// new_year_2027",
     bgTop: "#134e3a",
@@ -23,107 +24,91 @@ const THEMES = {
     panel: "rgba(5, 18, 14, 0.68)",
     bulbColors: ["#fb7185", "#fde047", "#34d399", "#38bdf8", "#f97316"],
   },
-  ny_crimson: {
-    tag: "ЗИМНИЙ ВЕЧЕР",
-    codeTag: "/* winter_velvet */",
-    bgTop: "#7f1d1d",
-    bgMid: "#3b0712",
-    bgBot: "#0d0408",
-    glowA: "rgba(253, 224, 71, 0.40)",
-    glowB: "rgba(251, 113, 133, 0.38)",
-    frame: "rgba(254, 240, 138, 0.68)",
-    accent: "#fef08a",
-    title: "#fff1f2",
-    body: "#ffe4e6",
-    muted: "#fecdd3",
-    panel: "rgba(24, 5, 12, 0.70)",
-    bulbColors: ["#fde047", "#ffffff", "#f59e0b", "#fda4af", "#34d399"],
-  },
-  ny_midnight: {
-    tag: "ПОД БОЙ КУРАНТОВ",
-    codeTag: "async fn midnight()",
-    bgTop: "#1e3a8a",
-    bgMid: "#0f172a",
-    bgBot: "#050814",
-    glowA: "rgba(56, 189, 248, 0.44)",
-    glowB: "rgba(250, 204, 21, 0.35)",
-    frame: "rgba(125, 211, 252, 0.68)",
-    accent: "#facc15",
-    title: "#f8fafc",
-    body: "#e2e8f0",
-    muted: "#94a3b8",
-    panel: "rgba(7, 13, 29, 0.72)",
-    bulbColors: ["#38bdf8", "#facc15", "#c084fc", "#f472b6", "#4ade80"],
-  },
   rust_3d: {
-    tag: "RUST · НОВЫЙ ГОД",
-    codeTag: 'println!("2027");',
+    mode: "rust",
+    tag: "RUST · СИСТЕМНЫЙ 3D",
+    codeTag: 'println!("WeeklyGo");',
     bgTop: "#9a3412",
     bgMid: "#431407",
     bgBot: "#0c0705",
-    glowA: "rgba(251, 146, 60, 0.48)",
-    glowB: "rgba(253, 224, 71, 0.25)",
-    frame: "rgba(253, 186, 116, 0.75)",
+    glowA: "rgba(251, 146, 60, 0.45)",
+    glowB: "rgba(234, 88, 12, 0.25)",
+    frame: "rgba(253, 186, 116, 0.72)",
     accent: "#fdba74",
     title: "#fff7ed",
     body: "#ffedd5",
     muted: "#fed7aa",
-    panel: "rgba(20, 9, 5, 0.72)",
-    bulbColors: ["#fb923c", "#fde047", "#f87171", "#facc15", "#38bdf8"],
+    panel: "rgba(20, 9, 5, 0.74)",
   },
   python_3d: {
-    tag: "PYTHON · НОВЫЙ ГОД",
-    codeTag: "print('Happy 2027!')",
+    mode: "python",
+    tag: "PYTHON · ОРБИТЫ 3D",
+    codeTag: "def meetup(): yield 'Go'",
     bgTop: "#1d4ed8",
     bgMid: "#1e1b4b",
     bgBot: "#090d16",
-    glowA: "rgba(250, 204, 21, 0.42)",
-    glowB: "rgba(56, 189, 248, 0.40)",
-    frame: "rgba(253, 224, 71, 0.70)",
+    glowA: "rgba(250, 204, 21, 0.36)",
+    glowB: "rgba(56, 189, 248, 0.42)",
+    frame: "rgba(125, 211, 252, 0.72)",
     accent: "#fde047",
     title: "#ffffff",
     body: "#e0e7ff",
     muted: "#c7d2fe",
-    panel: "rgba(10, 14, 34, 0.72)",
-    bulbColors: ["#fde047", "#38bdf8", "#818cf8", "#34d399", "#f472b6"],
+    panel: "rgba(10, 14, 34, 0.74)",
   },
   go_3d: {
-    tag: "GO · НОВЫЙ ГОД",
-    codeTag: "fmt.Println(2027)",
+    mode: "go",
+    tag: "GO · МОДУЛЬНЫЙ 3D",
+    codeTag: "go func() { invite() }()",
     bgTop: "#0e7490",
     bgMid: "#083344",
     bgBot: "#04131a",
-    glowA: "rgba(103, 232, 249, 0.44)",
-    glowB: "rgba(251, 191, 36, 0.28)",
+    glowA: "rgba(103, 232, 249, 0.42)",
+    glowB: "rgba(45, 212, 191, 0.26)",
     frame: "rgba(103, 232, 249, 0.72)",
     accent: "#67e8f9",
     title: "#ecfeff",
     body: "#cffafe",
     muted: "#a5f3fc",
-    panel: "rgba(4, 20, 28, 0.72)",
-    bulbColors: ["#67e8f9", "#fde047", "#34d399", "#f472b6", "#60a5fa"],
+    panel: "rgba(4, 20, 28, 0.74)",
   },
   cpp_3d: {
-    tag: "C++ · НОВЫЙ ГОД",
-    codeTag: "std::cout << 2027;",
-    bgTop: "#6d28d9",
+    mode: "cpp",
+    tag: "C++ · КИБЕР-ГРАНИ 3D",
+    codeTag: "std::println(\"WeeklyGo\");",
+    bgTop: "#5b21b6",
     bgMid: "#2e1065",
     bgBot: "#090612",
-    glowA: "rgba(192, 132, 252, 0.46)",
-    glowB: "rgba(56, 189, 248, 0.32)",
+    glowA: "rgba(192, 132, 252, 0.44)",
+    glowB: "rgba(56, 189, 248, 0.28)",
     frame: "rgba(216, 180, 254, 0.72)",
     accent: "#d8b4fe",
     title: "#faf5ff",
     body: "#ede9fe",
     muted: "#ddd6fe",
-    panel: "rgba(15, 7, 30, 0.74)",
-    bulbColors: ["#c084fc", "#38bdf8", "#fde047", "#fb7185", "#4ade80"],
+    panel: "rgba(15, 7, 30, 0.76)",
+  },
+  synth_3d: {
+    mode: "synth",
+    tag: "SYNTHWAVE · ГОРИЗОНТ",
+    codeTag: "BPM 128 // NIGHT DRIVE",
+    bgTop: "#831843",
+    bgMid: "#311042",
+    bgBot: "#090514",
+    glowA: "rgba(244, 114, 182, 0.45)",
+    glowB: "rgba(34, 211, 238, 0.34)",
+    frame: "rgba(244, 114, 182, 0.72)",
+    accent: "#22d3ee",
+    title: "#fdf2f8",
+    body: "#fbcfe8",
+    muted: "#e9d5ff",
+    panel: "rgba(14, 7, 28, 0.74)",
   },
 };
 
 const state = {
-  title: "Новогодняя встреча",
-  when: "31 декабря, 22:00",
+  title: "Встреча с друзьями",
+  when: "Пятница, 20:00",
   where: "",
   checklist: [],
   theme: "ny_emerald",
@@ -214,9 +199,139 @@ function draw3dCube(ctx, cx, cy, size, accent) {
   ctx.restore();
 }
 
-function draw3dOrnaments(ctx, theme, w, h) {
-  const rand = seededRandom(20270101);
+function drawRustGear3d(ctx, cx, cy, r, accent) {
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.strokeStyle = accent;
+  ctx.globalAlpha = 0.38;
+  ctx.lineWidth = 6;
+  const teeth = 10;
+  ctx.beginPath();
+  for (let i = 0; i < teeth; i += 1) {
+    const a1 = (i / teeth) * Math.PI * 2;
+    const a2 = a1 + 0.16;
+    const a3 = a1 + 0.32;
+    const rIn = r * 0.78;
+    const rOut = r * 1.05;
+    if (i === 0) ctx.moveTo(Math.cos(a1) * rIn, Math.sin(a1) * rIn);
+    ctx.lineTo(Math.cos(a1) * rOut, Math.sin(a1) * rOut);
+    ctx.lineTo(Math.cos(a2) * rOut, Math.sin(a2) * rOut);
+    ctx.lineTo(Math.cos(a3) * rIn, Math.sin(a3) * rIn);
+  }
+  ctx.closePath();
+  ctx.stroke();
 
+  ctx.beginPath();
+  ctx.arc(0, 0, r * 0.42, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.restore();
+}
+
+function drawPythonOrbits(ctx, cx, cy, accent) {
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.strokeStyle = accent;
+  ctx.globalAlpha = 0.35;
+  ctx.lineWidth = 4;
+  for (const rot of [-0.55, 0.55, 1.45]) {
+    ctx.save();
+    ctx.rotate(rot);
+    ctx.beginPath();
+    ctx.ellipse(0, 0, 175, 62, 0, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+  }
+  ctx.restore();
+}
+
+function drawGoTiles(ctx, w, h, accent) {
+  ctx.save();
+  ctx.fillStyle = accent;
+  ctx.globalAlpha = 0.12;
+  const tiles = [
+    [760, 160, 140, 140, 28],
+    [915, 250, 95, 95, 20],
+    [700, 320, 80, 80, 18],
+    [820, 440, 120, 70, 18],
+  ];
+  for (const [x, y, tw, th, rad] of tiles) {
+    roundRectPath(ctx, x, y, tw, th, rad);
+    ctx.fill();
+  }
+  ctx.strokeStyle = accent;
+  ctx.globalAlpha = 0.25;
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(0, h * 0.28);
+  ctx.lineTo(w, h * 0.14);
+  ctx.stroke();
+  ctx.restore();
+}
+
+function drawCppPyramid(ctx, cx, cy, size, accent) {
+  ctx.save();
+  ctx.strokeStyle = accent;
+  ctx.globalAlpha = 0.42;
+  ctx.lineWidth = 3;
+  const base = [
+    [cx - size, cy + size * 0.45],
+    [cx + size * 0.25, cy + size * 0.85],
+    [cx + size, cy + size * 0.15],
+    [cx - size * 0.25, cy - size * 0.25],
+  ];
+  const apex = [cx + size * 0.05, cy - size * 0.95];
+
+  ctx.beginPath();
+  for (let i = 0; i < 4; i += 1) {
+    const [x, y] = base[i];
+    if (i === 0) ctx.moveTo(x, y);
+    else ctx.lineTo(x, y);
+  }
+  ctx.closePath();
+  ctx.stroke();
+
+  for (const [x, y] of base) {
+    ctx.beginPath();
+    ctx.moveTo(apex[0], apex[1]);
+    ctx.lineTo(x, y);
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
+function drawSynthHorizon(ctx, w, h, accent) {
+  ctx.save();
+  const sunGrad = ctx.createLinearGradient(0, 160, 0, 470);
+  sunGrad.addColorStop(0, "#fde047");
+  sunGrad.addColorStop(0.5, "#fb7185");
+  sunGrad.addColorStop(1, "#7c3aed");
+  ctx.fillStyle = sunGrad;
+  ctx.globalAlpha = 0.34;
+  ctx.beginPath();
+  ctx.arc(820, 320, 165, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.strokeStyle = accent;
+  ctx.globalAlpha = 0.22;
+  ctx.lineWidth = 2;
+  const horizonY = h * 0.72;
+  for (let i = -8; i <= 8; i += 1) {
+    ctx.beginPath();
+    ctx.moveTo(w * 0.5 + i * 38, horizonY);
+    ctx.lineTo(w * 0.5 + i * 165, h);
+    ctx.stroke();
+  }
+  for (let j = 1; j <= 6; j += 1) {
+    const y = horizonY + (j * j) * 9.5;
+    ctx.beginPath();
+    ctx.moveTo(0, y);
+    ctx.lineTo(w, y);
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
+function drawThemeDecor(ctx, theme, w, h) {
   const glow1 = ctx.createRadialGradient(w * 0.84, h * 0.18, 20, w * 0.84, h * 0.18, 380);
   glow1.addColorStop(0, theme.glowA);
   glow1.addColorStop(1, "transparent");
@@ -229,64 +344,78 @@ function draw3dOrnaments(ctx, theme, w, h) {
   ctx.fillStyle = glow2;
   ctx.fillRect(0, 0, w, h);
 
-  draw3dCube(ctx, 885, 455, 165, theme.accent);
+  if (theme.mode === "new_year") {
+    const rand = seededRandom(20270101);
+    draw3dCube(ctx, 885, 455, 150, theme.accent);
 
-  const balls = [
-    { x: 925, y: 235, r: 74, c: "#ef4444" },
-    { x: 820, y: 175, r: 44, c: "#f59e0b" },
-    { x: 975, y: 345, r: 30, c: "#10b981" },
-  ];
-  for (const b of balls) {
+    const balls = [
+      { x: 925, y: 235, r: 74, c: "#ef4444" },
+      { x: 820, y: 175, r: 44, c: "#f59e0b" },
+      { x: 975, y: 345, r: 30, c: "#10b981" },
+    ];
+    for (const b of balls) {
+      ctx.save();
+      ctx.shadowColor = "rgba(0,0,0,0.48)";
+      ctx.shadowBlur = 24;
+      ctx.shadowOffsetY = 14;
+      const g = ctx.createRadialGradient(b.x - b.r * 0.35, b.y - b.r * 0.35, b.r * 0.1, b.x, b.y, b.r);
+      g.addColorStop(0, "#ffffff");
+      g.addColorStop(0.26, b.c);
+      g.addColorStop(1, "#090d16");
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
     ctx.save();
-    ctx.shadowColor = "rgba(0,0,0,0.48)";
-    ctx.shadowBlur = 24;
-    ctx.shadowOffsetY = 14;
-    const g = ctx.createRadialGradient(b.x - b.r * 0.35, b.y - b.r * 0.35, b.r * 0.1, b.x, b.y, b.r);
-    g.addColorStop(0, "#ffffff");
-    g.addColorStop(0.26, b.c);
-    g.addColorStop(1, "#090d16");
-    ctx.fillStyle = g;
+    ctx.strokeStyle = "rgba(255, 255, 255, 0.28)";
+    ctx.lineWidth = 3;
     ctx.beginPath();
-    ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
-    ctx.fill();
+    ctx.moveTo(40, 56);
+    ctx.quadraticCurveTo(w * 0.5, 116, w - 40, 56);
+    ctx.stroke();
+
+    const count = 13;
+    for (let i = 0; i < count; i += 1) {
+      const t = i / (count - 1);
+      const x = 64 + t * (w - 128);
+      const y = 4 * (1 - t) * t * 56 + 58;
+      const color = theme.bulbColors[i % theme.bulbColors.length];
+      ctx.shadowColor = color;
+      ctx.shadowBlur = 20;
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.ellipse(x, y + 12, 11, 16, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
     ctx.restore();
-  }
 
-  ctx.save();
-  ctx.strokeStyle = "rgba(255, 255, 255, 0.28)";
-  ctx.lineWidth = 3;
-  ctx.beginPath();
-  ctx.moveTo(40, 56);
-  ctx.quadraticCurveTo(w * 0.5, 116, w - 40, 56);
-  ctx.stroke();
-
-  const count = 13;
-  for (let i = 0; i < count; i += 1) {
-    const t = i / (count - 1);
-    const x = 64 + t * (w - 128);
-    const y = 4 * (1 - t) * t * 56 + 58;
-    const color = theme.bulbColors[i % theme.bulbColors.length];
-    ctx.shadowColor = color;
-    ctx.shadowBlur = 20;
-    ctx.fillStyle = color;
-    ctx.beginPath();
-    ctx.ellipse(x, y + 12, 11, 16, 0, 0, Math.PI * 2);
-    ctx.fill();
+    ctx.save();
+    for (let i = 0; i < 65; i += 1) {
+      const x = rand() * w;
+      const y = rand() * h;
+      const r = 1.6 + rand() * 4.4;
+      ctx.globalAlpha = 0.2 + rand() * 0.55;
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath();
+      ctx.arc(x, y, r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  } else if (theme.mode === "rust") {
+    drawRustGear3d(ctx, 885, 310, 145, theme.accent);
+    draw3dCube(ctx, 860, 610, 130, theme.accent);
+  } else if (theme.mode === "python") {
+    drawPythonOrbits(ctx, 855, 330, theme.accent);
+  } else if (theme.mode === "go") {
+    drawGoTiles(ctx, w, h, theme.accent);
+  } else if (theme.mode === "cpp") {
+    drawCppPyramid(ctx, 875, 345, 135, theme.accent);
+  } else if (theme.mode === "synth") {
+    drawSynthHorizon(ctx, w, h, theme.accent);
   }
-  ctx.restore();
-
-  ctx.save();
-  for (let i = 0; i < 70; i += 1) {
-    const x = rand() * w;
-    const y = rand() * h;
-    const r = 1.6 + rand() * 4.6;
-    ctx.globalAlpha = 0.2 + rand() * 0.58;
-    ctx.fillStyle = "#ffffff";
-    ctx.beginPath();
-    ctx.arc(x, y, r, 0, Math.PI * 2);
-    ctx.fill();
-  }
-  ctx.restore();
 }
 
 function drawGlassSheen(ctx, w, h) {
@@ -341,7 +470,7 @@ async function createQrTile(size) {
       });
       return localCanvas;
     } catch {
-      // Переходим на резервный источник
+      // Fallback ниже
     }
   }
 
@@ -382,7 +511,7 @@ async function renderPoster() {
   ctx.fillStyle = bg;
   ctx.fillRect(0, 0, W, H);
 
-  draw3dOrnaments(ctx, theme, W, H);
+  drawThemeDecor(ctx, theme, W, H);
 
   ctx.save();
   ctx.fillStyle = "rgba(255, 255, 255, 0.08)";
@@ -460,16 +589,16 @@ async function renderPoster() {
   const textX = qrTile ? 336 : 136;
   ctx.fillStyle = theme.title;
   ctx.font = "800 36px Inter, system-ui, sans-serif";
-  ctx.fillText("С Новым годом!", textX, qrBoxY + 86);
+  ctx.fillText(theme.mode === "new_year" ? "С Новым годом!" : "Открыть WeeklyGo", textX, qrBoxY + 86);
   ctx.fillStyle = theme.muted;
   ctx.font = "500 28px Inter, system-ui, sans-serif";
-  ctx.fillText("WeeklyGo · отсканируй QR", textX, qrBoxY + 136);
+  ctx.fillText("Отсканируй QR-код", textX, qrBoxY + 136);
   ctx.fillText("и сохрани приглашение", textX, qrBoxY + 174);
 }
 
 function syncFromInputs() {
-  state.title = document.getElementById("evTitle").value.trim() || "Новогодняя встреча";
-  state.when = document.getElementById("evTime").value.trim() || "31 декабря, 22:00";
+  state.title = document.getElementById("evTitle").value.trim() || "Встреча с друзьями";
+  state.when = document.getElementById("evTime").value.trim() || "Пятница, 20:00";
   state.where = document.getElementById("evLocation").value.trim();
   state.checklist = document
     .getElementById("evChecklist")
